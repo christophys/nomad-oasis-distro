@@ -32,6 +32,10 @@ repository = "https://github.com/christophys/nomad-oasis-distro"
 plugins = [
   "nomad-north-jupyter>=0.2.6",
   "nomad-gui==2.0.1",
+  # Plain entries with the same commits: nomad-plugin-tests cannot match "name[extra]" to a commit.
+  "inlineholo @ git+https://github.com/christophys/inlineHolo.git@9fff5cd7c7764da7e7dabf9fd401ee5186b7167d",
+  "fit4dstem @ git+https://github.com/christophys/fit4DSTEM.git@ad17c4fa25007d5a072422870e863028660f10bc",
+  "emingest @ git+https://github.com/christophys/EMingest.git@75d078cdaee99cce492cb10c3d397b8638538708",
   "inlineholo[nomad] @ git+https://github.com/christophys/inlineHolo.git@9fff5cd7c7764da7e7dabf9fd401ee5186b7167d",
   "fit4dstem[nomad] @ git+https://github.com/christophys/fit4DSTEM.git@ad17c4fa25007d5a072422870e863028660f10bc",
   "emingest[nomad] @ git+https://github.com/christophys/EMingest.git@75d078cdaee99cce492cb10c3d397b8638538708",
