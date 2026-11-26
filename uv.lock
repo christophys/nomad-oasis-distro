@@ -5114,8 +5114,11 @@ plugins = [
 
 [package.metadata]
 requires-dist = [
+    { name = "emingest", marker = "extra == 'plugins'", git = "https://github.com/christophys/EMingest.git?rev=75d078cdaee99cce492cb10c3d397b8638538708" },
     { name = "emingest", extras = ["nomad"], marker = "extra == 'plugins'", git = "https://github.com/christophys/EMingest.git?rev=75d078cdaee99cce492cb10c3d397b8638538708" },
+    { name = "fit4dstem", marker = "extra == 'plugins'", git = "https://github.com/christophys/fit4DSTEM.git?rev=ad17c4fa25007d5a072422870e863028660f10bc" },
     { name = "fit4dstem", extras = ["nomad"], marker = "extra == 'plugins'", git = "https://github.com/christophys/fit4DSTEM.git?rev=ad17c4fa25007d5a072422870e863028660f10bc" },
+    { name = "inlineholo", marker = "extra == 'plugins'", git = "https://github.com/christophys/inlineHolo.git?rev=9fff5cd7c7764da7e7dabf9fd401ee5186b7167d" },
     { name = "inlineholo", extras = ["nomad"], marker = "extra == 'plugins'", git = "https://github.com/christophys/inlineHolo.git?rev=9fff5cd7c7764da7e7dabf9fd401ee5186b7167d" },
     { name = "jupyter-events", marker = "extra == 'jupyter'" },
     { name = "nomad-gui", marker = "extra == 'plugins'", specifier = "==2.0.1" },
