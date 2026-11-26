@@ -1,5 +1,5 @@
 services:
-  api_host: "localhost"
+  api_host: "141.20.44.114"
   api_port: 80
   api_base_path: "/backend"
 

@@ -223,21 +223,21 @@ services:
   #             capabilities: [gpu]
 
   # nomad cpu worker (actions)
-  # cpu_worker:
-  #   <<: *nomad-base
-  #   image: *cpu-worker-image
-  #   container_name: nomad_oasis_cpu_worker
-  #   environment:
-  #     <<: *nomad-environment
-  #     NOMAD_SERVICE: nomad_oasis_cpu_worker
-  #   command: python -m nomad.cli admin run action-cpu-worker
-  #   healthcheck: *worker-healthcheck
-  #   deploy:
-  #     replicas: 1
-  #     resources:
-  #       limits:
-  #         cpus: "2.0" # Maximum 2 CPU cores
-  #         memory: 8G # Maximum 8GB RAM
+  cpu_worker:
+    <<: *nomad-base
+    image: *cpu-worker-image
+    container_name: nomad_oasis_cpu_worker
+    environment:
+      <<: *nomad-environment
+      NOMAD_SERVICE: nomad_oasis_cpu_worker
+    command: python -m nomad.cli admin run action-cpu-worker
+    healthcheck: *worker-healthcheck
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: "2.0" # Maximum 2 CPU cores
+          memory: 8G # Maximum 8GB RAM
 
   # nomad app (api + proxy)
   app:
@@ -271,7 +271,7 @@ services:
     environment:
       NOMAD_API_URL: "http://app:8000/backend/api/v1"
       BASE_URL: "/backend/north/"
-      OAUTH_CALLBACK_URL: "http://localhost/backend/north/hub/oauth_callback"
+      OAUTH_CALLBACK_URL: "http://141.20.44.114/backend/north/hub/oauth_callback"
       DOCKER_PREFIX: "nomad-oasis-north"
       DOCKER_NETWORK: "nomad_oasis_network"
     env_file:

@@ -35,6 +35,8 @@ In this README you will find instructions for:
 12. [Updating the distribution from the template](#updating-the-distribution-from-the-template)
 13. [Solving common issues](#faqtrouble-shooting)
 
+- Upgrade instructions for the Oasis on 141.20.44.114: [docs/UPGRADE_141.20.44.114.md](docs/UPGRADE_141.20.44.114.md)
+
 ## Deploying with Docker
 
 Below are instructions on how to deploy this NOMAD Oasis distribution using Docker. This is the default recommended way to get started.
