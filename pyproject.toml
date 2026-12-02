@@ -37,7 +37,7 @@ plugins = [
   "fit4dstem @ git+https://github.com/christophys/fit4DSTEM.git@7c4cbd78729dc1c1bce6bd37a5490e2518b09484",
   "emingest @ git+https://github.com/christophys/EMingest.git@67ac33360fa6e4e885a14e6a306931df46303f66",
   "inlineholo[nomad] @ git+https://github.com/christophys/inlineHolo.git@9fff5cd7c7764da7e7dabf9fd401ee5186b7167d",
-  "fit4dstem[nomad,bloch] @ git+https://github.com/christophys/fit4DSTEM.git@7c4cbd78729dc1c1bce6bd37a5490e2518b09484",
+  "fit4dstem[nomad] @ git+https://github.com/christophys/fit4DSTEM.git@7c4cbd78729dc1c1bce6bd37a5490e2518b09484",
   "emingest[nomad] @ git+https://github.com/christophys/EMingest.git@67ac33360fa6e4e885a14e6a306931df46303f66",
 ]
 jupyter = ["jupyter-events"]
