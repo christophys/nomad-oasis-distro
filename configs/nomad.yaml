@@ -26,7 +26,7 @@ temporal:
   enabled: true
 
 mongo:
-  db_name: nomad_oasis_v1
+  db_name: nomad_v1  # database of the Oasis before the upgrade to NOMAD 2.0
 
 elastic:
   entries_index: nomad_oasis_entries_v1
