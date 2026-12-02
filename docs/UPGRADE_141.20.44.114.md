@@ -63,6 +63,18 @@ README, "Configuring Secure HTTP and HTTPS Connections"). Keep these lines when 
 `configs/nomad.yaml` is mounted into the app and the workers: after editing it, restart them with
 `docker compose restart app worker cpu_worker` (the app needs several minutes to start).
 
+## Where the data of this Oasis are
+
+The installation before the upgrade ran from `/data-pool/nomad_data`. Its data stay there:
+
+* files (uploads, Jupyter work folders): `/data-pool/nomad_data/.volumes/fs`. The server's `docker-compose.yaml`
+  mounts this folder (`- /data-pool/nomad_data/.volumes/fs:/app/.volumes/fs`) and sets
+  `NOMAD_FS_EXTERNAL_WORKING_DIRECTORY: "/data-pool/nomad_data"` for the app (north mounts uploads into the
+  Jupyter containers with this path); files must belong to user 1000;
+* database: `nomad_v1` in the volume `nomad_oasis_mongo` (`mongo.db_name` in `configs/nomad.yaml`).
+
+Keep these lines when copying a new `docker-compose.yaml` to the server.
+
 ## 5. Check
 
 ```bash
