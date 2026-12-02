@@ -118,6 +118,7 @@ jobs:
           - app
           - jupyter
           - cpu-action
+          - nionswift
           # - gpu-action
         include:
           - service: app
@@ -132,6 +133,11 @@ jobs:
           - service: cpu-action
             target: cpu_action_final
             image_suffix: /cpu-action
+          # Nion Swift NORTH tool (image of nomad-north-nionswift + opening the file NOMAD starts it from)
+          - service: nionswift
+            dockerfile: north/nionswift/Dockerfile
+            target: ""
+            image_suffix: /nionswift
 
     steps:
       - uses: actions/checkout@v7
@@ -157,6 +163,7 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           context: .
+          file: ${{ matrix.dockerfile || 'Dockerfile' }}
           build-args: |
             UV_VERSION=${{ env.UV_VERSION }}
             PYTHON_VERSION=${{ env.PYTHON_VERSION }}

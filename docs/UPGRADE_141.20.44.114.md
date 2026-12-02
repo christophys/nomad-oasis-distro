@@ -92,8 +92,31 @@ URLs now start with `/backend/` instead of `/nomad-oasis/` (old links are redire
 * `zarr>=3.1`: abTEM (fit4DSTEM's Bloch-wave analysis, extra `bloch`) needs zarr 3, while pyxem (through
   pynxtools-em) declares zarr<3. The plugins' tests pass with zarr 3; rosettasciio's `.zspy` format is the one
   reader that still needs zarr 2.
-* `pynxtools` from the commit of FAIRmat-NFDI/pynxtools#911 (validation without copying the data arrays). Once
-  a pynxtools release contains it, remove the override and the `pynxtools @ git+...` line of the plugins.
+* `pynxtools` stays at 0.16.0 (`constraint-dependencies`; 0.17 regenerated its NOMAD schemas for newer NOMAD
+  versions). The fix of FAIRmat-NFDI/pynxtools#911 (validation without copying the data arrays) is applied when the
+  images are built (`patches/pynxtools_validation_no_deepcopy.py`; the build fails if the code changed). Remove the
+  patch steps in the `Dockerfile` once a pynxtools release in use contains it.
+
+## Nion Swift (NORTH tool)
+
+`nomad-north-nionswift` (FAIRmat) with an image of this distribution (`north/nionswift`, built by the CI as
+`ghcr.io/christophys/nomad-oasis-distro/nionswift:main`), configured in `configs/nomad.yaml`:
+
+* started from a file in NOMAD's file view, Nion Swift opens that file: `path_prefix: open` sends the request to a
+  Jupyter Server extension (`north/nionswift/nomad_open_handler`) that queues the file and forwards to the desktop;
+  the Nion Swift plug-in `nomad_open` imports it (Nion exports `.npy` + `.json`, zipped exports, `.ndata1`, TIFF,
+  DM3/DM4, HDF5 ...) or opens it as project (`.nsproj`);
+* Nion Swift starts with the project `~/work/Nion Swift/NOMAD.nsproj` (created if missing) in the user's persistent
+  NORTH folder, instead of asking for a project at every start.
+
+Tests of the plug-in (headless Nion Swift): `pytest north/nionswift/tests` (needs nionswift, nionswift-io, pyside6).
+
+## Browser caching of config.js
+
+The GUI's `config.js` (API host, port, https) is sent with a week of caching. After the switch to https, browsers
+that had loaded it before kept the old http address ("Network Error", e.g. no projects in Firefox).
+`configs/nginx_base_conf` now has `location = /config.js` with `Cache-Control: no-cache`. A browser that still has
+the old copy needs it removed once: reload with Ctrl+Shift+R, or delete the site data.
 
 ## Updating a plugin later
 

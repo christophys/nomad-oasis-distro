@@ -14,6 +14,13 @@ plugins:
       nomad_north_jupyter.north_tools:jupyter:
         north_tool:
           image: ghcr.io/christophys/nomad-oasis-distro/jupyter:main
+      # Nion Swift: image of this distribution (north/nionswift); "open" hands the file the tool is started from
+      # to Nion Swift (the original "lab/tree" shows it in JupyterLab instead of the desktop)
+      nomad_north_nionswift.north_tools:nionswift:
+        north_tool:
+          image: ghcr.io/christophys/nomad-oasis-distro/nionswift:main
+          path_prefix: open
+          file_extensions: [npy, json, zip, ndata1, nsproj, tif, tiff, dm3, dm4, h5, hdf5, png, jpg, jpeg, csv]
 
 meta:
   deployment: "oasis"

@@ -1,4 +1,3 @@
 # Same overrides as [tool.uv] override-dependencies in pyproject.toml, for `uv pip install`
 # (used by nomad-plugin-tests in the CI, via UV_OVERRIDE).
 zarr>=3.1
-pynxtools @ git+https://github.com/christophys/pynxtools.git@a55d776048485a2b6f4161b8c89287a794d15de9

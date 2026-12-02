@@ -1,0 +1,5 @@
+{
+  "name": "NOMAD: open files requested by NOMAD",
+  "identifier": "nomad_open",
+  "version": "0.1.0"
+}

@@ -86,6 +86,9 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
     uv sync --extra plugins
 
+# pynxtools#911 (validation without copying the data) until it is released
+COPY patches/pynxtools_validation_no_deepcopy.py /tmp/patch_pynxtools.py
+RUN /opt/venv/bin/python /tmp/patch_pynxtools.py
 
 COPY scripts ./scripts
 
@@ -128,6 +131,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     --mount=type=bind,source=uv.lock,target=uv.lock \
     --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
     uv sync --extra plugins --extra gpu-action
+RUN /opt/venv/bin/python /tmp/patch_pynxtools.py
 
 FROM builder AS cpu_action_builder
 
@@ -137,6 +141,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     --mount=type=bind,source=uv.lock,target=uv.lock \
     --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
     uv sync --extra plugins --extra cpu-action
+RUN /opt/venv/bin/python /tmp/patch_pynxtools.py
 
 FROM base_final AS final
 
@@ -209,6 +214,8 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     # Use inexact to avoid removing pre-installed packages in the environment
     # Use no-install-project to skip installing the current project (`nomad-distribution`)
     uv sync --extra plugins --extra jupyter --no-install-project --inexact
+COPY patches/pynxtools_validation_no_deepcopy.py /tmp/patch_pynxtools.py
+RUN /opt/conda/bin/python /tmp/patch_pynxtools.py
 
 
 FROM quay.io/jupyter/base-notebook:${JUPYTER_VERSION} AS jupyter

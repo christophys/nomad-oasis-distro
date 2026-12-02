@@ -133,6 +133,20 @@ location = /backend/north {
     return 302 /backend/north/$is_args$args;
 }
 
+# config.js tells the browser where the API is (host, port, https). The GUI sends it with a week of caching, so
+# after a change of the address (e.g. http -> https) browsers kept using the old one ("Network Error"). It is
+# small: let browsers revalidate it on every load.
+location = /config.js {
+    rewrite ^ /backend/gui/v2/config.js break;
+    proxy_set_header Accept-Encoding "";
+    sub_filter '/backend/gui/v2' '';
+    sub_filter_types text/javascript application/javascript application/x-javascript;
+    sub_filter_once off;
+    proxy_hide_header Cache-Control;
+    add_header Cache-Control "no-cache, must-revalidate" always;
+    proxy_pass http://nomad-app-backend;
+}
+
 # Everything else below the root belongs to the GUI v2. This proxy-side
 # rewrite reaches the backend's v2 mount without re-running location matching.
 #
