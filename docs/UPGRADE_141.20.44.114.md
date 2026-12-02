@@ -85,6 +85,16 @@ curl https://elabftw.physik.hu-berlin.de/backend/dashboards/fit4dstem/healthz
 ```
 URLs now start with `/backend/` instead of `/nomad-oasis/` (old links are redirected).
 
+## Package overrides
+
+`[tool.uv] override-dependencies` in `pyproject.toml` (and `uv-overrides.txt` for the plugin tests of the CI):
+
+* `zarr>=3.1`: abTEM (fit4DSTEM's Bloch-wave analysis, extra `bloch`) needs zarr 3, while pyxem (through
+  pynxtools-em) declares zarr<3. The plugins' tests pass with zarr 3; rosettasciio's `.zspy` format is the one
+  reader that still needs zarr 2.
+* `pynxtools` from the commit of FAIRmat-NFDI/pynxtools#911 (validation without copying the data arrays). Once
+  a pynxtools release contains it, remove the override and the `pynxtools @ git+...` line of the plugins.
+
 ## Updating a plugin later
 
 Change its commit hash in `pyproject.toml`, push, wait for the images, then on the

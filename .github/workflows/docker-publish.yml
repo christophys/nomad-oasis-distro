@@ -95,6 +95,8 @@ jobs:
       - name: Run plugin tests
         env:
           PLUGIN_TESTS_CI_NODE_INDEX: ${{ matrix.group }}
+          # the overrides of pyproject.toml (zarr 3, pynxtools of #911) also for the plugins' test environments
+          UV_OVERRIDE: ${{ github.workspace }}/uv-overrides.txt
         run: |
           # Convert line-separated plugin names to the CLI's comma-separated format.
           PLUGINS_STRING=$(echo "$PLUGIN_TESTS_PLUGINS_TO_SKIP" | tr '\n' ',' | sed 's/,$//')

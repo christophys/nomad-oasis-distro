@@ -32,12 +32,14 @@ repository = "https://github.com/christophys/nomad-oasis-distro"
 plugins = [
   "nomad-north-jupyter>=0.2.6",
   "nomad-gui==2.0.1",
+  # pynxtools with FAIRmat-NFDI/pynxtools#911 (validation without copying the data); until it is released
+  "pynxtools @ git+https://github.com/christophys/pynxtools.git@a55d776048485a2b6f4161b8c89287a794d15de9",
   # Plain entries with the same commits: nomad-plugin-tests cannot match "name[extra]" to a commit.
   "inlineholo @ git+https://github.com/christophys/inlineHolo.git@9fff5cd7c7764da7e7dabf9fd401ee5186b7167d",
   "fit4dstem @ git+https://github.com/christophys/fit4DSTEM.git@7c4cbd78729dc1c1bce6bd37a5490e2518b09484",
   "emingest @ git+https://github.com/christophys/EMingest.git@67ac33360fa6e4e885a14e6a306931df46303f66",
   "inlineholo[nomad] @ git+https://github.com/christophys/inlineHolo.git@9fff5cd7c7764da7e7dabf9fd401ee5186b7167d",
-  "fit4dstem[nomad] @ git+https://github.com/christophys/fit4DSTEM.git@7c4cbd78729dc1c1bce6bd37a5490e2518b09484",
+  "fit4dstem[nomad,bloch] @ git+https://github.com/christophys/fit4DSTEM.git@7c4cbd78729dc1c1bce6bd37a5490e2518b09484",
   "emingest[nomad] @ git+https://github.com/christophys/EMingest.git@67ac33360fa6e4e885a14e6a306931df46303f66",
 ]
 jupyter = ["jupyter-events"]
@@ -51,6 +53,14 @@ extra-index-url = [
   "https://gitlab.mpcdf.mpg.de/api/v4/projects/2187/packages/pypi/simple",
 ]
 prerelease = "if-necessary-or-explicit"
+# abTEM (fit4DSTEM's Bloch-wave analysis) needs zarr 3; pyxem (via pynxtools-em) and rosettasciio's zspy
+# format declare zarr<3. zarr 3 is used for all of them.
+# pynxtools of FAIRmat-NFDI/pynxtools#911: the fork has no release tags, so its version is a development version
+# below the pynxtools>=0.16 that pynxtools-em and the plugins ask for; the override replaces those requirements.
+override-dependencies = [
+  "zarr>=3.1",
+  "pynxtools @ git+https://github.com/christophys/pynxtools.git@a55d776048485a2b6f4161b8c89287a794d15de9",
+]
 
 [tool.setuptools.packages.find]
 exclude = ["gui*", "docs*", "config*"]
