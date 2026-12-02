@@ -35,10 +35,8 @@ resolution-markers = [
 ]
 
 [manifest]
-overrides = [
-    { name = "pynxtools", git = "https://github.com/christophys/pynxtools.git?rev=a55d776048485a2b6f4161b8c89287a794d15de9" },
-    { name = "zarr", specifier = ">=3.1" },
-]
+constraints = [{ name = "pynxtools", specifier = "==0.16.0" }]
+overrides = [{ name = "zarr", specifier = ">=3.1" }]
 
 [[package]]
 name = "abtem"
@@ -5368,7 +5366,7 @@ plugins = [
     { name = "inlineholo", extra = ["nomad"] },
     { name = "nomad-gui" },
     { name = "nomad-north-jupyter" },
-    { name = "pynxtools" },
+    { name = "nomad-north-nionswift" },
 ]
 
 [package.metadata]
@@ -5384,7 +5382,7 @@ requires-dist = [
     { name = "nomad-lab", extras = ["dev", "infrastructure"], marker = "extra == 'dev'", specifier = "==2.0.1" },
     { name = "nomad-lab", extras = ["infrastructure"], specifier = "==2.0.1" },
     { name = "nomad-north-jupyter", marker = "extra == 'plugins'", specifier = ">=0.2.6" },
-    { name = "pynxtools", marker = "extra == 'plugins'", git = "https://github.com/christophys/pynxtools.git?rev=a55d776048485a2b6f4161b8c89287a794d15de9" },
+    { name = "nomad-north-nionswift", marker = "extra == 'plugins'", specifier = "==0.1.4" },
 ]
 provides-extras = ["plugins", "jupyter", "gpu-action", "cpu-action", "dev"]
 
@@ -5537,6 +5535,18 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/19/97/4dc44543907bd9a1259b5daf33c02409180c81090bf84b7bde227c84a213/nomad_north_jupyter-0.2.6.tar.gz", hash = "sha256:9f3fb5668c19ba9225cd6dd5c3f353083c2fdf44c08f8f54b654b77c35e8dc61", size = 114640, upload-time = "2026-06-29T15:24:46.314Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/01/96/43675168cf18b66884b71c49111d81f8677f4f8e459ce99d12dcc5451a1b/nomad_north_jupyter-0.2.6-py3-none-any.whl", hash = "sha256:c4b708e2c7032792b7e363aaab308c89512f561accd3c90745b93096a4b14b77", size = 14526, upload-time = "2026-06-29T15:24:44.966Z" },
+]
+
+[[package]]
+name = "nomad-north-nionswift"
+version = "0.1.4"
+source = { registry = "https://gitlab.mpcdf.mpg.de/api/v4/projects/2187/packages/pypi/simple" }
+dependencies = [
+    { name = "nomad-lab" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/65/d1/54b9e5207e927a274c11a730075929601309f45e7fa0e1c84a2bef90a13a/nomad_north_nionswift-0.1.4.tar.gz", hash = "sha256:eb6a2964bfd5ba888e01e86501f4d5c152353c4add5badadc6f233cb310f16b8", size = 138857, upload-time = "2026-07-02T14:26:22.473Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/23/48/af14ab00775ed587ae92edd1a87dbf2a63933b6aeb4159cd67dd1069e884/nomad_north_nionswift-0.1.4-py3-none-any.whl", hash = "sha256:33cdb55da3ad7be8cf13deada5771de8aa74cfd2f069fb201b41af6a1722ec3a", size = 37078, upload-time = "2026-07-02T14:26:21.291Z" },
 ]
 
 [[package]]
@@ -7562,8 +7572,8 @@ wheels = [
 
 [[package]]
 name = "pynxtools"
-version = "0.0.post1.dev1944+ga55d77604"
-source = { git = "https://github.com/christophys/pynxtools.git?rev=a55d776048485a2b6f4161b8c89287a794d15de9#a55d776048485a2b6f4161b8c89287a794d15de9" }
+version = "0.16.0"
+source = { registry = "https://gitlab.mpcdf.mpg.de/api/v4/projects/2187/packages/pypi/simple" }
 dependencies = [
     { name = "anytree" },
     { name = "ase" },
@@ -7580,13 +7590,16 @@ dependencies = [
     { name = "numpy", version = "2.4.6", source = { registry = "https://gitlab.mpcdf.mpg.de/api/v4/projects/2187/packages/pypi/simple" }, marker = "python_full_version < '3.12'" },
     { name = "numpy", version = "2.5.4", source = { registry = "https://gitlab.mpcdf.mpg.de/api/v4/projects/2187/packages/pypi/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "pandas" },
-    { name = "pillow" },
     { name = "pint", version = "0.25.3", source = { registry = "https://gitlab.mpcdf.mpg.de/api/v4/projects/2187/packages/pypi/simple" }, marker = "python_full_version < '3.12'" },
     { name = "pint", version = "0.26.2", source = { registry = "https://gitlab.mpcdf.mpg.de/api/v4/projects/2187/packages/pypi/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "pyyaml" },
     { name = "structlog" },
     { name = "toposort" },
     { name = "xarray" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/c9/5b/b288ea6338a2bb4d306dfff8428a04915c90a36dd695e9ef475a386ae9e6/pynxtools-0.16.0.tar.gz", hash = "sha256:bcb761c3f962c84a9c52fca2c7fac62202d72a53c9c18c7dd8c66f1f6c793991", size = 6144926, upload-time = "2026-10-02T18:07:50.563Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/56/9e/647e006862bb3ad6cf2d561ee60654d06f7edbef0eeab7d52122313946f9/pynxtools-0.16.0-py3-none-any.whl", hash = "sha256:307a72d90c028d2053a63f5498b2dfbd70798df6d81305507df02ca640c0e17e", size = 6954508, upload-time = "2026-10-02T18:07:48.053Z" },
 ]
 
 [[package]]
