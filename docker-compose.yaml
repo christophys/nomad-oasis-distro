@@ -34,8 +34,9 @@ x-nomad-base: &nomad-base
     mongo:
       condition: service_healthy
   volumes:
-    # Uncomment the following line to mount a local nomad.yaml into all NOMAD services:
-    # - ./configs/nomad.yaml:/app/nomad.yaml
+    # The local nomad.yaml is mounted into all NOMAD services, so changes take effect on restart
+    # (without the mount, the copy built into the image is used):
+    - ./configs/nomad.yaml:/app/nomad.yaml
     - ./.volumes/fs:/app/.volumes/fs
 
 # Base configuration for standard NOMAD services using the default nomad image (app and internal worker)
@@ -246,7 +247,7 @@ services:
     environment:
       <<: *nomad-environment
       NOMAD_SERVICE: nomad_oasis_app
-      NOMAD_SERVICES_API_PORT: 80
+      NOMAD_SERVICES_API_PORT: 443
       NOMAD_FS_EXTERNAL_WORKING_DIRECTORY: "$PWD"
       NOMAD_NORTH_HUB_HOST: north
     command: python -m nomad.cli admin run app --with-gui --gunicorn --host 0.0.0.0 --workers 2
@@ -271,7 +272,7 @@ services:
     environment:
       NOMAD_API_URL: "http://app:8000/backend/api/v1"
       BASE_URL: "/backend/north/"
-      OAUTH_CALLBACK_URL: "http://141.20.44.114/backend/north/hub/oauth_callback"
+      OAUTH_CALLBACK_URL: "https://elabftw.physik.hu-berlin.de/backend/north/hub/oauth_callback"
       DOCKER_PREFIX: "nomad-oasis-north"
       DOCKER_NETWORK: "nomad_oasis_network"
     env_file:

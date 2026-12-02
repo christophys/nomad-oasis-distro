@@ -8,9 +8,9 @@ inlineHolo, fit4DSTEM and EMingest plugins (dashboards and actions) to NOMAD 2.0
 | file | change |
 |---|---|
 | `pyproject.toml` | the three plugins, pinned to commits |
-| `docker-compose.yaml` | `cpu_worker` service enabled (runs the actions); OAuth callback on 141.20.44.114 |
+| `docker-compose.yaml` | `cpu_worker` service enabled (runs the actions); `configs/nomad.yaml` mounted into all NOMAD services; API port 443 and OAuth callback on https://elabftw.physik.hu-berlin.de |
 | `.github/workflows/docker-publish.yml` | builds the `cpu-action` image |
-| `configs/nomad.yaml` | `api_host: "141.20.44.114"` |
+| `configs/nomad.yaml` | `api_host: "elabftw.physik.hu-berlin.de"`, `api_port: 443`, `https: true` |
 | `configs/nginx_base_conf` | `location /backend/dashboards/` with websocket headers (without it the dashboards stay blank) |
 
 ## 1. Back up
@@ -53,13 +53,23 @@ docker compose exec app python -m nomad.cli admin uploads index --parallel 4 --p
 ```
 After checking the entries in the GUI: `docker volume rm nomad_oasis_elastic`.
 
+## HTTPS
+
+The Oasis is served over HTTPS as https://elabftw.physik.hu-berlin.de. The `proxy` service in
+`docker-compose.yaml` of the server mounts `configs/nginx_https.conf` and the TLS certificate (see the template
+README, "Configuring Secure HTTP and HTTPS Connections"). Keep these lines when copying a new
+`docker-compose.yaml` to the server.
+
+`configs/nomad.yaml` is mounted into the app and the workers: after editing it, restart them with
+`docker compose restart app worker cpu_worker` (the app needs several minutes to start).
+
 ## 5. Check
 
 ```bash
-curl http://141.20.44.114/backend/alive
-curl http://141.20.44.114/backend/dashboards/emingest/healthz
-curl http://141.20.44.114/backend/dashboards/inlineholo/healthz
-curl http://141.20.44.114/backend/dashboards/fit4dstem/healthz
+curl https://elabftw.physik.hu-berlin.de/backend/alive
+curl https://elabftw.physik.hu-berlin.de/backend/dashboards/emingest/healthz
+curl https://elabftw.physik.hu-berlin.de/backend/dashboards/inlineholo/healthz
+curl https://elabftw.physik.hu-berlin.de/backend/dashboards/fit4dstem/healthz
 ```
 URLs now start with `/backend/` instead of `/nomad-oasis/` (old links are redirected).
 

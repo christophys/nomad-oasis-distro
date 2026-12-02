@@ -1,6 +1,7 @@
 services:
-  api_host: "141.20.44.114"
-  api_port: 80
+  api_host: "elabftw.physik.hu-berlin.de"
+  api_port: 443
+  https: true
   api_base_path: "/backend"
 
 oasis:
