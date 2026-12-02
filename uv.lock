@@ -1902,8 +1902,8 @@ wheels = [
 
 [[package]]
 name = "emingest"
-version = "0.2.0"
-source = { git = "https://github.com/christophys/EMingest.git?rev=75d078cdaee99cce492cb10c3d397b8638538708#75d078cdaee99cce492cb10c3d397b8638538708" }
+version = "0.3.0"
+source = { git = "https://github.com/christophys/EMingest.git?rev=67ac33360fa6e4e885a14e6a306931df46303f66#67ac33360fa6e4e885a14e6a306931df46303f66" }
 dependencies = [
     { name = "ase" },
     { name = "h5py" },
@@ -2065,7 +2065,7 @@ wheels = [
 [[package]]
 name = "fit4dstem"
 version = "0.1.0"
-source = { git = "https://github.com/christophys/fit4DSTEM.git?rev=ad17c4fa25007d5a072422870e863028660f10bc#ad17c4fa25007d5a072422870e863028660f10bc" }
+source = { git = "https://github.com/christophys/fit4DSTEM.git?rev=7c4cbd78729dc1c1bce6bd37a5490e2518b09484#7c4cbd78729dc1c1bce6bd37a5490e2518b09484" }
 dependencies = [
     { name = "ase" },
     { name = "h5py" },
@@ -5114,10 +5114,10 @@ plugins = [
 
 [package.metadata]
 requires-dist = [
-    { name = "emingest", marker = "extra == 'plugins'", git = "https://github.com/christophys/EMingest.git?rev=75d078cdaee99cce492cb10c3d397b8638538708" },
-    { name = "emingest", extras = ["nomad"], marker = "extra == 'plugins'", git = "https://github.com/christophys/EMingest.git?rev=75d078cdaee99cce492cb10c3d397b8638538708" },
-    { name = "fit4dstem", marker = "extra == 'plugins'", git = "https://github.com/christophys/fit4DSTEM.git?rev=ad17c4fa25007d5a072422870e863028660f10bc" },
-    { name = "fit4dstem", extras = ["nomad"], marker = "extra == 'plugins'", git = "https://github.com/christophys/fit4DSTEM.git?rev=ad17c4fa25007d5a072422870e863028660f10bc" },
+    { name = "emingest", marker = "extra == 'plugins'", git = "https://github.com/christophys/EMingest.git?rev=67ac33360fa6e4e885a14e6a306931df46303f66" },
+    { name = "emingest", extras = ["nomad"], marker = "extra == 'plugins'", git = "https://github.com/christophys/EMingest.git?rev=67ac33360fa6e4e885a14e6a306931df46303f66" },
+    { name = "fit4dstem", marker = "extra == 'plugins'", git = "https://github.com/christophys/fit4DSTEM.git?rev=7c4cbd78729dc1c1bce6bd37a5490e2518b09484" },
+    { name = "fit4dstem", extras = ["nomad"], marker = "extra == 'plugins'", git = "https://github.com/christophys/fit4DSTEM.git?rev=7c4cbd78729dc1c1bce6bd37a5490e2518b09484" },
     { name = "inlineholo", marker = "extra == 'plugins'", git = "https://github.com/christophys/inlineHolo.git?rev=9fff5cd7c7764da7e7dabf9fd401ee5186b7167d" },
     { name = "inlineholo", extras = ["nomad"], marker = "extra == 'plugins'", git = "https://github.com/christophys/inlineHolo.git?rev=9fff5cd7c7764da7e7dabf9fd401ee5186b7167d" },
     { name = "jupyter-events", marker = "extra == 'jupyter'" },
