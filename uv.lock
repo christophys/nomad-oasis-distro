@@ -2029,7 +2029,7 @@ wheels = [
 [[package]]
 name = "emingest"
 version = "0.3.0"
-source = { git = "https://github.com/christophys/EMingest.git?rev=67ac33360fa6e4e885a14e6a306931df46303f66#67ac33360fa6e4e885a14e6a306931df46303f66" }
+source = { git = "https://github.com/christophys/EMingest.git?rev=4a832ce8f0f2117d083344207afb765052148db8#4a832ce8f0f2117d083344207afb765052148db8" }
 dependencies = [
     { name = "ase" },
     { name = "h5py" },
@@ -5376,8 +5376,8 @@ plugins = [
 
 [package.metadata]
 requires-dist = [
-    { name = "emingest", marker = "extra == 'plugins'", git = "https://github.com/christophys/EMingest.git?rev=67ac33360fa6e4e885a14e6a306931df46303f66" },
-    { name = "emingest", extras = ["nomad"], marker = "extra == 'plugins'", git = "https://github.com/christophys/EMingest.git?rev=67ac33360fa6e4e885a14e6a306931df46303f66" },
+    { name = "emingest", marker = "extra == 'plugins'", git = "https://github.com/christophys/EMingest.git?rev=4a832ce8f0f2117d083344207afb765052148db8" },
+    { name = "emingest", extras = ["nomad"], marker = "extra == 'plugins'", git = "https://github.com/christophys/EMingest.git?rev=4a832ce8f0f2117d083344207afb765052148db8" },
     { name = "fit4dstem", marker = "extra == 'plugins'", git = "https://github.com/christophys/fit4DSTEM.git?rev=7c4cbd78729dc1c1bce6bd37a5490e2518b09484" },
     { name = "fit4dstem", extras = ["bloch", "nomad"], marker = "extra == 'plugins'", git = "https://github.com/christophys/fit4DSTEM.git?rev=7c4cbd78729dc1c1bce6bd37a5490e2518b09484" },
     { name = "inlineholo", marker = "extra == 'plugins'", git = "https://github.com/christophys/inlineHolo.git?rev=9fff5cd7c7764da7e7dabf9fd401ee5186b7167d" },
