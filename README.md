@@ -2,8 +2,9 @@
 
 # christophys's NOMAD Oasis Distribution
 
-This is the NOMAD Oasis distribution of christophys.
-Below are instructions for how to [deploy this distribution](#deploying-the-distribution)
+This is the NOMAD Oasis distribution of christophys: NOMAD with dashboards, actions and NORTH tools for
+transmission electron microscopy, listed
+[below](#what-this-distribution-contains). Further below are instructions for how to [deploy this distribution](#deploying-the-distribution)
 and how to customize it through [adding plugins](#adding-a-plugin).
 
 > [!IMPORTANT]
@@ -20,6 +21,61 @@ and how to customize it through [adding plugins](#adding-a-plugin).
 > greatly appreciate it if you would add the topic `nomad-distribution` by clicking the
 > ⚙️ next to "About" on the main GitHub page for this repository.
 
+## What this distribution contains
+
+NOMAD 2.0.1, running at **https://elabftw.physik.hu-berlin.de** (upgrade
+guide and server specifics: [docs/UPGRADE_141.20.44.114.md](docs/UPGRADE_141.20.44.114.md)).
+
+### Dashboards
+
+Interactive apps, listed in the NOMAD GUI and reachable at `https://elabftw.physik.hu-berlin.de/backend/dashboards/<path>/`.
+
+| Dashboard | Path | What it does | Plugin |
+|---|---|---|---|
+| **TEM data upload** | `emingest` | Upload TEM data of any kind (images, diffraction, spectra, focal / tilt series, 4D-STEM, spectrum images; all rosettasciio / pynxtools-em formats and Nion Swift exports) with NXem metadata, a rich-text description and the sample history; import from eLabFTW (API, `.eln` export, SSH); batch ingestion; conversion to NeXus NXem | [EMingest](https://github.com/christophys/EMingest) |
+| **Inline holography** | `inlineholo` | Exit-wave reconstruction from TEM focal series: Thon-ring fit, FRWR alignment, FRWR / TIE / Schiske / MAL reconstruction, DIH strain, NXem export to NOMAD | [inlineHolo](https://github.com/christophys/inlineHolo) |
+| **4D-STEM CBED fitting** | `fit4dstem` | Maps of thickness, tilt, Ti displacement, strain, polarization and field from 4D-STEM data of ferroelectric superlattices; Nion export conversion, Bloch-wave monotonicity analysis (abTEM), jobs on the GPU cluster; NXem export, ELN and workflow | [fit4DSTEM](https://github.com/christophys/fit4DSTEM) |
+
+### Actions
+
+Long-running jobs started from NOMAD (worker `cpu_worker`), with their results added to the upload.
+
+| Action | What it does |
+|---|---|
+| `emingest: convert TEM data to NXem` | Converts the TEM data files of a folder of an upload to NXem, with the metadata of its `eln_data.yaml`; adds the NXem files, a conversion record and a workflow |
+| `Inline holography: reconstruct a focal series` | Exit-wave reconstruction of one focal series, optionally with FRWR alignment; amplitude and phase as NXem |
+| `Inline holography: batch reconstruction` | Several focal series in parallel: alignment, optional approval, reconstruction (GPU workers, CPU fallback), NXem results and a summary |
+| `fit4dstem: fit 4D-STEM maps` | Thickness, tilt, displacement, strain, polarization and field maps of a 4D-STEM scan, with the settings of a previous fit4DSTEM result |
+
+### NORTH tools
+
+Programs that run next to NOMAD with access to the uploads (NOMAD → Analyze → NORTH tools, or from a file in an
+upload's file view). Desktop programs run in a remote desktop in the browser.
+
+| Tool | Image | Started from a file | Opens from the file view |
+|---|---|---|---|
+| **Jupyter** | `…/nomad-oasis-distro/jupyter` (with the plugins of this distribution) | notebook in JupyterLab | `.ipynb` |
+| **Nion Swift** | `…/nomad-oasis-distro/nionswift` | Nion Swift opens the file¹ | Nion exports (`.npy` + `.json`, zipped), `.ndata1`, `.nsproj`, TIFF, DM3/DM4, HDF5, PNG/JPEG, CSV |
+| **Fiji** | `…/nomad-oasis-distro/fiji` | Fiji opens the file¹ | TIFF, JPEG, PNG, GIF, BMP, AVI; notebooks in JupyterLab |
+| **VESTA** | `…/nomad-oasis-distro/vesta` | VESTA opens the file¹ | `.vesta`, `.cif`, `.vasp`, `.xyz`, `.pdb`, `.mol`, `.struct`, `.ins`, … |
+| **EM tools** | `ghcr.io/fairmat-nfdi/nomad-north-emtools` | notebook in JupyterLab | `.ipynb`, `.dm3` |
+| **Voila** | `ghcr.io/fairmat-nfdi/nomad-north-voila` | notebook rendered as an app | `.ipynb` |
+| **pyiron** | `pyiron/pyiron` | notebook in JupyterLab | `.ipynb` |
+
+¹ The images of this distribution add, on top of the FAIRmat images ([nomad-north-nionswift](https://github.com/FAIRmat-NFDI/nomad-north-nionswift),
+[-fiji](https://github.com/FAIRmat-NFDI/nomad-north-fiji), [-vesta](https://github.com/FAIRmat-NFDI/nomad-north-vesta)),
+the handling of the file the tool is started from (`north/`): a Jupyter Server extension takes the file
+(`path_prefix: open` in `configs/nomad.yaml`) and the program opens it. Nion Swift also opens the project
+`~/work/Nion Swift/NOMAD.nsproj` in the user's persistent folder instead of asking for a project at every start.
+
+### Notes on the packages
+
+* pynxtools 0.16.0, with the fix of [FAIRmat-NFDI/pynxtools#911](https://github.com/FAIRmat-NFDI/pynxtools/pull/911)
+  (validation without copying the data arrays) applied when the images are built (`patches/`).
+* zarr 3 for all packages (`override-dependencies` in `pyproject.toml`), needed by abTEM; pyxem declares zarr<3.
+* The images are built by GitHub Actions on every push to `main`: `ghcr.io/christophys/nomad-oasis-distro`
+  (app), `/cpu-action` (actions), `/jupyter`, `/nionswift`, `/fiji`, `/vesta`.
+
 In this README you will find instructions for:
 1. [Deploying with Docker](#deploying-with-docker)
 2. [Deploying with Kubernetes](#deploying-with-kubernetes)
@@ -34,8 +90,6 @@ In this README you will find instructions for:
 11. [Enabling NOMAD Actions](#enabling-nomad-actions)
 12. [Updating the distribution from the template](#updating-the-distribution-from-the-template)
 13. [Solving common issues](#faqtrouble-shooting)
-
-- Upgrade instructions for the Oasis on 141.20.44.114: [docs/UPGRADE_141.20.44.114.md](docs/UPGRADE_141.20.44.114.md)
 
 ## Deploying with Docker
 
