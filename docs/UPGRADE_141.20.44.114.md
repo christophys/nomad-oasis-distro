@@ -124,6 +124,18 @@ desktop session in place of the program's autostart, starts the program with the
 files to it (`ImageJ-linux64 <file>`, `VESTA <file>`). Notebooks (`.ipynb`) still open in JupyterLab.
 Tests: `pytest north/common/tests`.
 
+## Desktop tools: seccomp and WebSockets
+
+* The desktop tools (Nion Swift, Fiji, VESTA) run with `seccomp_unconfined: true` (`configs/nomad.yaml`): with
+  the libseccomp 2.5.1 of Ubuntu 20.04, Docker's default profile answers `close_range` with EPERM, and the desktop
+  session cannot start any program ("Failed to close file descriptor for child process (Operation not
+  permitted)"). Remove the setting after an upgrade of the server to Ubuntu 22.04 or later.
+* `elabftw.physik.hu-berlin.de` points to the institute's gateway `port4.physik.hu-berlin.de` (141.20.40.66), which
+  forwards to the server. It must pass WebSocket upgrades (dashboards, remote desktops); enabled on 2026-12-03.
+  Test: `curl --http1.1 -H "Connection: Upgrade" -H "Upgrade: websocket" -H "Sec-WebSocket-Version: 13"
+  -H "Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==" https://elabftw.physik.hu-berlin.de/backend/dashboards/emingest/jupyter/api/kernels/x/channels?session_id=t`
+  gives `101`.
+
 ## Browser caching of config.js
 
 The GUI's `config.js` (API host, port, https) is sent with a week of caching. After the switch to https, browsers

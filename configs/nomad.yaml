@@ -16,20 +16,25 @@ plugins:
         north_tool:
           image: ghcr.io/christophys/nomad-oasis-distro/jupyter:main
       # Nion Swift: image of this distribution (north/nionswift); "open" hands the file the tool is started from
-      # to Nion Swift (the original "lab/tree" shows it in JupyterLab instead of the desktop)
+      # to Nion Swift (the original "lab/tree" shows it in JupyterLab instead of the desktop).
+      # seccomp_unconfined (Nion Swift, Fiji, VESTA): the server's libseccomp 2.5.1 (Ubuntu 20.04) does not know
+      # close_range, so the desktop session cannot start programs; remove after an upgrade of the server's OS.
       nomad_north_nionswift.north_tools:nionswift:
         north_tool:
           image: ghcr.io/christophys/nomad-oasis-distro/nionswift:main
+          seccomp_unconfined: true
           path_prefix: open
           file_extensions: [npy, json, zip, ndata1, nsproj, tif, tiff, dm3, dm4, h5, hdf5, png, jpg, jpeg, csv]
       # Fiji and VESTA: images of this distribution (north/fiji, north/vesta); "open" hands the file to the program
       nomad_north_fiji.north_tools:fiji:
         north_tool:
           image: ghcr.io/christophys/nomad-oasis-distro/fiji:main
+          seccomp_unconfined: true
           path_prefix: open
       nomad_north_vesta.north_tools:vesta:
         north_tool:
           image: ghcr.io/christophys/nomad-oasis-distro/vesta:main
+          seccomp_unconfined: true
           path_prefix: open
 
 meta:
