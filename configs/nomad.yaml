@@ -3,6 +3,7 @@ services:
   api_port: 443
   https: true
   api_base_path: "/backend"
+  upload_limit: 1000
 
 oasis:
   is_oasis: true
