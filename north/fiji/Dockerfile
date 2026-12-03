@@ -17,7 +17,8 @@ RUN pip install --no-cache-dir /tmp/nomad_open_handler \
  && rm -rf /tmp/nomad_open_handler
 
 COPY --chown=${NB_UID}:${NB_GID} north/common/nomad_open_desktop.py "${HOME}/.local/bin/nomad_open_desktop.py"
-RUN rm -f "${HOME}/.config/autostart/Fiji.desktop" \
+RUN test -x "${HOME}/Fiji.app/ImageJ-linux64" && test -f "${HOME}/.config/autostart/Fiji.desktop" \
+ && rm -f "${HOME}/.config/autostart/Fiji.desktop" \
  && printf '%s\n' '[Desktop Entry]' 'Version=1.0' 'Type=Application' 'Name=Fiji (opens files from NOMAD)' \
       "Exec=/opt/conda/bin/python ${HOME}/.local/bin/nomad_open_desktop.py -- ${HOME}/Fiji.app/ImageJ-linux64" \
       "Path=${HOME}" 'Terminal=false' 'StartupNotify=false' > "${HOME}/.config/autostart/nomad-open-fiji.desktop"

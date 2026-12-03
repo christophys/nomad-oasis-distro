@@ -17,7 +17,8 @@ RUN pip install --no-cache-dir /tmp/nomad_open_handler \
  && rm -rf /tmp/nomad_open_handler
 
 COPY --chown=${NB_UID}:${NB_GID} north/common/nomad_open_desktop.py "${HOME}/.local/bin/nomad_open_desktop.py"
-RUN rm -f "${HOME}/.config/autostart/Vesta.desktop" \
+RUN test -x "${HOME}/vesta/VESTA-gtk3/VESTA" && test -f "${HOME}/.config/autostart/Vesta.desktop" \
+ && rm -f "${HOME}/.config/autostart/Vesta.desktop" \
  && printf '%s\n' '[Desktop Entry]' 'Version=1.0' 'Type=Application' 'Name=VESTA (opens files from NOMAD)' \
       "Exec=/opt/conda/bin/python ${HOME}/.local/bin/nomad_open_desktop.py -- ${HOME}/vesta/VESTA-gtk3/VESTA" \
       "Path=${HOME}/vesta" 'Terminal=false' 'StartupNotify=false' > "${HOME}/.config/autostart/nomad-open-vesta.desktop"
