@@ -34,6 +34,13 @@ plugins = [
   "nomad-gui==2.0.1",
   # Nion Swift NORTH tool (image and file handling configured in configs/nomad.yaml)
   "nomad-north-nionswift==0.1.4",
+  # further NORTH tools of the central NOMAD (images ghcr.io/fairmat-nfdi/nomad-north-<tool>:<version>;
+  # pyiron: pyiron/pyiron from Docker Hub)
+  "nomad-north-fiji==0.1.4",
+  "nomad-north-voila==0.1.15",
+  "nomad-north-emtools==0.1.1",
+  "nomad-north-vesta==0.1.5",
+  "nomad-north-pyiron==0.1.3",
   # Plain entries with the same commits: nomad-plugin-tests cannot match "name[extra]" to a commit.
   "inlineholo @ git+https://github.com/christophys/inlineHolo.git@9fff5cd7c7764da7e7dabf9fd401ee5186b7167d",
   "fit4dstem @ git+https://github.com/christophys/fit4DSTEM.git@7c4cbd78729dc1c1bce6bd37a5490e2518b09484",

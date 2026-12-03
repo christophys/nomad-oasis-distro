@@ -111,6 +111,13 @@ URLs now start with `/backend/` instead of `/nomad-oasis/` (old links are redire
 
 Tests of the plug-in (headless Nion Swift): `pytest north/nionswift/tests` (needs nionswift, nionswift-io, pyside6).
 
+## Further NORTH tools
+
+As on the central NOMAD: Fiji (`nomad-north-fiji`), Voila (`nomad-north-voila`), EM tools (`nomad-north-emtools`),
+VESTA (`nomad-north-vesta`) and pyiron (`nomad-north-pyiron`), with the images of their releases. The server
+downloads an image at the first start of a tool. Fiji and VESTA are remote desktops like Nion Swift: started from a
+file, they show the file in JupyterLab (`lab/tree`), not in the program.
+
 ## Browser caching of config.js
 
 The GUI's `config.js` (API host, port, https) is sent with a week of caching. After the switch to https, browsers
