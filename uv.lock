@@ -5365,8 +5365,13 @@ plugins = [
     { name = "fit4dstem", extra = ["bloch", "nomad"] },
     { name = "inlineholo", extra = ["nomad"] },
     { name = "nomad-gui" },
+    { name = "nomad-north-emtools" },
+    { name = "nomad-north-fiji" },
     { name = "nomad-north-jupyter" },
     { name = "nomad-north-nionswift" },
+    { name = "nomad-north-pyiron" },
+    { name = "nomad-north-vesta" },
+    { name = "nomad-north-voila" },
 ]
 
 [package.metadata]
@@ -5381,8 +5386,13 @@ requires-dist = [
     { name = "nomad-gui", marker = "extra == 'plugins'", specifier = "==2.0.1" },
     { name = "nomad-lab", extras = ["dev", "infrastructure"], marker = "extra == 'dev'", specifier = "==2.0.1" },
     { name = "nomad-lab", extras = ["infrastructure"], specifier = "==2.0.1" },
+    { name = "nomad-north-emtools", marker = "extra == 'plugins'", specifier = "==0.1.1" },
+    { name = "nomad-north-fiji", marker = "extra == 'plugins'", specifier = "==0.1.4" },
     { name = "nomad-north-jupyter", marker = "extra == 'plugins'", specifier = ">=0.2.6" },
     { name = "nomad-north-nionswift", marker = "extra == 'plugins'", specifier = "==0.1.4" },
+    { name = "nomad-north-pyiron", marker = "extra == 'plugins'", specifier = "==0.1.3" },
+    { name = "nomad-north-vesta", marker = "extra == 'plugins'", specifier = "==0.1.5" },
+    { name = "nomad-north-voila", marker = "extra == 'plugins'", specifier = "==0.1.15" },
 ]
 provides-extras = ["plugins", "jupyter", "gpu-action", "cpu-action", "dev"]
 
@@ -5526,6 +5536,30 @@ wheels = [
 ]
 
 [[package]]
+name = "nomad-north-emtools"
+version = "0.1.1"
+source = { registry = "https://gitlab.mpcdf.mpg.de/api/v4/projects/2187/packages/pypi/simple" }
+dependencies = [
+    { name = "nomad-lab" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/05/bd/31991639a45996e7f480403010e28bcc4b6021e5bdffb2b65c6df7c15701/nomad_north_emtools-0.1.1.tar.gz", hash = "sha256:6520710c21a77c745554e93e80e47f0f4438990fc94df677e7ce1e12a74690e3", size = 123249, upload-time = "2026-05-06T10:29:59.319Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/25/6a/f9f3e5f0c29a09ec5dddb7f0e16088501897d3f5747ccd5c497c2df8b8d0/nomad_north_emtools-0.1.1-py3-none-any.whl", hash = "sha256:dc1611b4c7169802bd13b8e4d8b54559a2b923c3059724b6289c53f69e4e5459", size = 22469, upload-time = "2026-05-06T10:29:57.984Z" },
+]
+
+[[package]]
+name = "nomad-north-fiji"
+version = "0.1.4"
+source = { registry = "https://gitlab.mpcdf.mpg.de/api/v4/projects/2187/packages/pypi/simple" }
+dependencies = [
+    { name = "nomad-lab" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/dd/96/50875d75c0c3515ec37547c14796464951485bc36e1a6f676ac3c8749aa4/nomad_north_fiji-0.1.4.tar.gz", hash = "sha256:6535e24f0305b262ad10106f1a93d53241f22e92e318954f4e41738f7bf46e76", size = 151007, upload-time = "2026-07-02T14:26:23.767Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/2a/94/b6c75a28f40df91b6b44454ba7fd3ee60dacad218ebcb22bbc61c59f8975/nomad_north_fiji-0.1.4-py3-none-any.whl", hash = "sha256:2e4b27f764ccd704fdb051769f7347c28275d685d03788fe66c42ea00fad40a7", size = 49551, upload-time = "2026-07-02T14:26:22.557Z" },
+]
+
+[[package]]
 name = "nomad-north-jupyter"
 version = "0.2.6"
 source = { registry = "https://gitlab.mpcdf.mpg.de/api/v4/projects/2187/packages/pypi/simple" }
@@ -5547,6 +5581,42 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/65/d1/54b9e5207e927a274c11a730075929601309f45e7fa0e1c84a2bef90a13a/nomad_north_nionswift-0.1.4.tar.gz", hash = "sha256:eb6a2964bfd5ba888e01e86501f4d5c152353c4add5badadc6f233cb310f16b8", size = 138857, upload-time = "2026-07-02T14:26:22.473Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/23/48/af14ab00775ed587ae92edd1a87dbf2a63933b6aeb4159cd67dd1069e884/nomad_north_nionswift-0.1.4-py3-none-any.whl", hash = "sha256:33cdb55da3ad7be8cf13deada5771de8aa74cfd2f069fb201b41af6a1722ec3a", size = 37078, upload-time = "2026-07-02T14:26:21.291Z" },
+]
+
+[[package]]
+name = "nomad-north-pyiron"
+version = "0.1.3"
+source = { registry = "https://gitlab.mpcdf.mpg.de/api/v4/projects/2187/packages/pypi/simple" }
+dependencies = [
+    { name = "nomad-lab" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/f2/a5/1814fc5930b2cfef6b7f031f8e98e54c80390d9ffbeb47bac6ebcaa0c29b/nomad_north_pyiron-0.1.3.tar.gz", hash = "sha256:5074d8e88fe4414e46435739794c18daa7baefbf8599293031927435835fb087", size = 187394, upload-time = "2026-07-22T08:47:29.618Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/d0/dd/e39fa62495ec565b3ea08e08d42e5982b308f39ea13e149766cab1af0d20/nomad_north_pyiron-0.1.3-py3-none-any.whl", hash = "sha256:d8bc7b41b01c8ec01f7e5c94c2c94b2a7af9fdd69f747eca9bbf0c8e0a55baaa", size = 87028, upload-time = "2026-07-22T08:47:28.213Z" },
+]
+
+[[package]]
+name = "nomad-north-vesta"
+version = "0.1.5"
+source = { registry = "https://gitlab.mpcdf.mpg.de/api/v4/projects/2187/packages/pypi/simple" }
+dependencies = [
+    { name = "nomad-lab" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/c0/f6/de83ff94deceb85936147541cafa5b08bffeecbbc1779fc8d6ba95c5de71/nomad_north_vesta-0.1.5.tar.gz", hash = "sha256:432fc0649dd0471d59a701a955d10aec1848e4abe0730c80d7f397a9b2af6e8d", size = 164887, upload-time = "2026-07-02T14:44:21.808Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/f3/ea/05dfde68b93ac2fc9d742726fe2acc884ad06a63968ace938cda812f8349/nomad_north_vesta-0.1.5-py3-none-any.whl", hash = "sha256:345b9fa63b69dbbb70b6889d872505f141658048d2e44baa5ee3d691a31dbcdd", size = 63022, upload-time = "2026-07-02T14:44:20.462Z" },
+]
+
+[[package]]
+name = "nomad-north-voila"
+version = "0.1.15"
+source = { registry = "https://gitlab.mpcdf.mpg.de/api/v4/projects/2187/packages/pypi/simple" }
+dependencies = [
+    { name = "nomad-lab" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/f2/f2/e56efbc58b62d9329d5fb25c09136ba2f9b195e2a039a05a912373b767ce/nomad_north_voila-0.1.15.tar.gz", hash = "sha256:10fe130d5fdaed84466d2eb3c9dc3e2bdbc60e4b12ef6e9e92a1eadcfafdc189", size = 117802, upload-time = "2026-06-29T15:24:41.278Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/65/a8/4e130ee35f2ed97940babe9bd3b6c8f65f0cf19a7949ee55997d57a16d31/nomad_north_voila-0.1.15-py3-none-any.whl", hash = "sha256:cac4bbc5a34522f821653ed4e848b3dcf081d8d5b963684ff5923449a66b0282", size = 18272, upload-time = "2026-06-29T15:24:39.887Z" },
 ]
 
 [[package]]
