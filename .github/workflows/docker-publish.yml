@@ -119,6 +119,8 @@ jobs:
           - jupyter
           - cpu-action
           - nionswift
+          - fiji
+          - vesta
           # - gpu-action
         include:
           - service: app
@@ -138,6 +140,15 @@ jobs:
             dockerfile: north/nionswift/Dockerfile
             target: ""
             image_suffix: /nionswift
+          # Fiji and VESTA NORTH tools (images of the plugins + opening the file NOMAD starts them from)
+          - service: fiji
+            dockerfile: north/fiji/Dockerfile
+            target: ""
+            image_suffix: /fiji
+          - service: vesta
+            dockerfile: north/vesta/Dockerfile
+            target: ""
+            image_suffix: /vesta
 
     steps:
       - uses: actions/checkout@v7

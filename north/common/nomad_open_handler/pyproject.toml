@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "nomad-open-handler"
-version = "0.1.0"
-description = "Jupyter Server extension of the NOMAD Nion Swift tool: /open/<path> hands the file to Nion Swift"
+version = "0.2.0"
+description = "Jupyter Server extension of the NOMAD desktop tools: /open/<path> hands the file to the program"
 requires-python = ">=3.9"
 dependencies = ["jupyter_server>=2"]
 

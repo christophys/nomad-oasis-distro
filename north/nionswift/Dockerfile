@@ -10,7 +10,7 @@ FROM ${BASE_IMAGE}
 USER ${NB_UID}
 WORKDIR "${HOME}"
 
-COPY --chown=${NB_UID}:${NB_GID} north/nionswift/nomad_open_handler /tmp/nomad_open_handler
+COPY --chown=${NB_UID}:${NB_GID} north/common/nomad_open_handler /tmp/nomad_open_handler
 RUN pip install --no-cache-dir /tmp/nomad_open_handler \
  && jupyter server extension enable --sys-prefix nomad_open_handler \
  && rm -rf /tmp/nomad_open_handler

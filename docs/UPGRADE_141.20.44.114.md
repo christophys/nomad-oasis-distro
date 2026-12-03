@@ -103,7 +103,7 @@ URLs now start with `/backend/` instead of `/nomad-oasis/` (old links are redire
 `ghcr.io/christophys/nomad-oasis-distro/nionswift:main`), configured in `configs/nomad.yaml`:
 
 * started from a file in NOMAD's file view, Nion Swift opens that file: `path_prefix: open` sends the request to a
-  Jupyter Server extension (`north/nionswift/nomad_open_handler`) that queues the file and forwards to the desktop;
+  Jupyter Server extension (`north/common/nomad_open_handler`) that queues the file and forwards to the desktop;
   the Nion Swift plug-in `nomad_open` imports it (Nion exports `.npy` + `.json`, zipped exports, `.ndata1`, TIFF,
   DM3/DM4, HDF5 ...) or opens it as project (`.nsproj`);
 * Nion Swift starts with the project `~/work/Nion Swift/NOMAD.nsproj` (created if missing) in the user's persistent
@@ -115,8 +115,14 @@ Tests of the plug-in (headless Nion Swift): `pytest north/nionswift/tests` (need
 
 As on the central NOMAD: Fiji (`nomad-north-fiji`), Voila (`nomad-north-voila`), EM tools (`nomad-north-emtools`),
 VESTA (`nomad-north-vesta`) and pyiron (`nomad-north-pyiron`), with the images of their releases. The server
-downloads an image at the first start of a tool. Fiji and VESTA are remote desktops like Nion Swift: started from a
-file, they show the file in JupyterLab (`lab/tree`), not in the program.
+downloads an image at the first start of a tool.
+
+Fiji and VESTA have images of this distribution (`north/fiji`, `north/vesta`; CI: `.../fiji:main`, `.../vesta:main`)
+that open the file the tool is started from, like Nion Swift: the same Jupyter Server extension
+(`north/common/nomad_open_handler`) queues the file, and `north/common/nomad_open_desktop.py`, started by the
+desktop session in place of the program's autostart, starts the program with the queued files and passes later
+files to it (`ImageJ-linux64 <file>`, `VESTA <file>`). Notebooks (`.ipynb`) still open in JupyterLab.
+Tests: `pytest north/common/tests`.
 
 ## Browser caching of config.js
 

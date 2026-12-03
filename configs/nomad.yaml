@@ -21,6 +21,15 @@ plugins:
           image: ghcr.io/christophys/nomad-oasis-distro/nionswift:main
           path_prefix: open
           file_extensions: [npy, json, zip, ndata1, nsproj, tif, tiff, dm3, dm4, h5, hdf5, png, jpg, jpeg, csv]
+      # Fiji and VESTA: images of this distribution (north/fiji, north/vesta); "open" hands the file to the program
+      nomad_north_fiji.north_tools:fiji:
+        north_tool:
+          image: ghcr.io/christophys/nomad-oasis-distro/fiji:main
+          path_prefix: open
+      nomad_north_vesta.north_tools:vesta:
+        north_tool:
+          image: ghcr.io/christophys/nomad-oasis-distro/vesta:main
+          path_prefix: open
 
 meta:
   deployment: "oasis"
