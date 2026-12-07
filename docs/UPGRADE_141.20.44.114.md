@@ -143,6 +143,18 @@ that had loaded it before kept the old http address ("Network Error", e.g. no pr
 `configs/nginx_base_conf` now has `location = /config.js` with `Cache-Control: no-cache`. A browser that still has
 the old copy needs it removed once: reload with Ctrl+Shift+R, or delete the site data.
 
+## Two host names (elabftw… and nomad…)
+
+The Oasis answers as `elabftw.physik.hu-berlin.de` and as `nomad.physik.hu-berlin.de`. The GUI keeps the login
+(cookie `Authorization`) for the host it was opened with, but builds the addresses of the API and of the dashboards
+(EMingest, inlineHolo, fit4DSTEM) from `services.api_host`. Opened from `nomad…`, the dashboards therefore ran on
+`elabftw…`, where the login cookie of `nomad…` is not sent ("not logged in"). The proxy now hands the GUI the host
+name of the request instead: `$nomad_public_host` in `configs/nginx_maps_conf` (only the two known names, from
+`X-Forwarded-Host` of the gateway or `Host`; anything else gets `elabftw…`), used by `sub_filter` in the locations
+`= /config.js` (GUI v2) and `= /gui/env.js` (GUI v1) of `configs/nginx_base_conf`. A further host name has to be
+added to the map. Check: `curl -s https://nomad.physik.hu-berlin.de/config.js | grep -o '"api_host": "[^"]*"'`
+must show `nomad.physik.hu-berlin.de`.
+
 ## Updating a plugin later
 
 Change its commit hash in `pyproject.toml`, push, wait for the images, then on the

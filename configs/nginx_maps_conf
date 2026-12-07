@@ -20,3 +20,15 @@ map $request_uri $gui_selector_file_fragment {
     default '';
     ~^/nomad-oasis/gui/(?:user/uploads/upload/id|upload/id|user/search/upload/id)/[^/]+/files/(?<raw_gui_file_path>[^?]+)(?:\?.*)?$ "#nomad-file-path=$raw_gui_file_path";
 }
+
+# The Oasis is reachable under several host names (elabftw.physik.hu-berlin.de and nomad.physik.hu-berlin.de). The
+# GUI stores the login (Authorization cookie) for the host it runs on, but it builds the API address and the address
+# of the dashboards (EMingest, inlineHolo, fit4DSTEM) from services.api_host -- opened from another host name, the
+# dashboards then ran on elabftw... without the login cookie of nomad... ("not logged in"). config.js and env.js
+# therefore get the host name of the request (see nginx_base_conf). Only the known names are accepted
+# (X-Forwarded-Host of the institute gateway first, then Host); anything else gets the configured api_host.
+map "$http_x_forwarded_host|$host" $nomad_public_host {
+    default                                                                  elabftw.physik.hu-berlin.de;
+    "~*^(?<fwd_host>(?:elabftw|nomad)\.physik\.hu-berlin\.de)(?::\d+)?(?:,[^|]*)?\|"   $fwd_host;
+    "~*^[^|]*\|(?<req_host>(?:elabftw|nomad)\.physik\.hu-berlin\.de)$"                  $req_host;
+}

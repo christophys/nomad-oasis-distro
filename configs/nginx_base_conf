@@ -70,6 +70,11 @@ location /gui/v2/ {
 # classical GUI will call APIs below the public GUI route again.
 location = /gui/env.js {
     rewrite ^/gui/env\.js$ /backend/gui/env.js break;
+    # API and dashboards on the host name the GUI was opened with (see $nomad_public_host in nginx_maps_conf)
+    proxy_set_header Accept-Encoding "";
+    sub_filter '"appBase": "https://elabftw.physik.hu-berlin.de' '"appBase": "https://$nomad_public_host';
+    sub_filter_types application/javascript text/javascript;
+    sub_filter_once off;
     proxy_pass http://nomad-app-backend;
 }
 
@@ -140,6 +145,9 @@ location = /config.js {
     rewrite ^ /backend/gui/v2/config.js break;
     proxy_set_header Accept-Encoding "";
     sub_filter '/backend/gui/v2' '';
+    # API and dashboards on the host name the GUI was opened with (see $nomad_public_host in nginx_maps_conf);
+    # the string must match services.api_host of nomad.yaml
+    sub_filter '"api_host": "elabftw.physik.hu-berlin.de"' '"api_host": "$nomad_public_host"';
     sub_filter_types text/javascript application/javascript application/x-javascript;
     sub_filter_once off;
     proxy_hide_header Cache-Control;
