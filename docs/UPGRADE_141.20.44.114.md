@@ -152,7 +152,9 @@ The Oasis answers as `elabftw.physik.hu-berlin.de` and as `nomad.physik.hu-berli
 name of the request instead: `$nomad_public_host` in `configs/nginx_maps_conf` (only the two known names, from
 `X-Forwarded-Host` of the gateway or `Host`; anything else gets `elabftw…`), used by `sub_filter` in the locations
 `= /config.js` (GUI v2) and `= /gui/env.js` (GUI v1) of `configs/nginx_base_conf`. A further host name has to be
-added to the map. Check: `curl -s https://nomad.physik.hu-berlin.de/config.js | grep -o '"api_host": "[^"]*"'`
+added to the map. The same holds for the NORTH tools: `northBase`/`north_base` get the request's host name, and
+the hub derives its login callback from it (`OAUTH_CALLBACK_URL: ""` in `docker-compose.yaml`; the
+`/backend/north/` location passes `Host: $nomad_public_host` and `X-Scheme: https`). Check: `curl -s https://nomad.physik.hu-berlin.de/config.js | grep -o '"api_host": "[^"]*"'`
 must show `nomad.physik.hu-berlin.de`.
 
 ## Updating a plugin later

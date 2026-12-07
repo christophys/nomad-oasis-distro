@@ -272,7 +272,10 @@ services:
     environment:
       NOMAD_API_URL: "http://app:8000/backend/api/v1"
       BASE_URL: "/backend/north/"
-      OAUTH_CALLBACK_URL: "https://elabftw.physik.hu-berlin.de/backend/north/hub/oauth_callback"
+      # empty: the hub builds the login callback from the host name the tool was opened with (elabftw.physik… or
+      # nomad.physik…, see /backend/north/ in configs/nginx_base_conf); a fixed URL would send a login started on
+      # nomad.physik… back to elabftw.physik…, where the hub's login state cookie is missing
+      OAUTH_CALLBACK_URL: ""
       DOCKER_PREFIX: "nomad-oasis-north"
       DOCKER_NETWORK: "nomad_oasis_network"
     env_file:
