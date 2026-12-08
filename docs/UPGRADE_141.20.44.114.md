@@ -160,7 +160,24 @@ must show `nomad.physik.hu-berlin.de`.
 ## Updating a plugin later
 
 Change its commit hash in `pyproject.toml`, push, wait for the images, then on the
-server `docker compose pull && docker compose up -d`.
+server
+
+```
+docker compose pull
+docker compose up -d --no-deps app worker cpu_worker
+docker image prune -f        # remove the replaced images (several GB each)
+```
+
+and, once `docker compose ps app` shows it healthy, `docker compose restart north proxy`.
+
+Every pull leaves the previous images behind on the system disk (`/var/lib/docker`).
+Without `docker image prune` that disk fills up after a number of updates; the app then
+restarts endlessly with `OSError: [Errno 28] No space left on device: '/app/run'`.
+`docker system df` shows how much space images, containers and caches take.
+
+The dashboards (EMingest, inlineHolo, fit4DSTEM) keep the files of a session in
+`.volumes/fs/tmp/dashboards` (data disk; `DASHBOARD_WORK_DIR` to change it) and
+remove folders of sessions unused for 24 h (`DASHBOARD_SESSION_MAX_AGE_H`).
 
 ## Optional: EMingest reading data on the server
 
