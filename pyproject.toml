@@ -44,10 +44,10 @@ plugins = [
   # Plain entries with the same commits: nomad-plugin-tests cannot match "name[extra]" to a commit.
   "inlineholo @ git+https://github.com/christophys/inlineHolo.git@95e7571a188989d91cf0764298b91cc1ab2168bb",
   "fit4dstem @ git+https://github.com/christophys/fit4DSTEM.git@eb92f39460a3e02cdcb3c1841fd72a5765f3d5b8",
-  "emingest @ git+https://github.com/christophys/EMingest.git@84ca5a17c908811998c28e816acd012b0b0a7917",
+  "emingest @ git+https://github.com/christophys/EMingest.git@b08390688662c8a3374f4a4d5abd25157a9d4c47",
   "inlineholo[nomad] @ git+https://github.com/christophys/inlineHolo.git@95e7571a188989d91cf0764298b91cc1ab2168bb",
   "fit4dstem[nomad,bloch] @ git+https://github.com/christophys/fit4DSTEM.git@eb92f39460a3e02cdcb3c1841fd72a5765f3d5b8",
-  "emingest[nomad] @ git+https://github.com/christophys/EMingest.git@84ca5a17c908811998c28e816acd012b0b0a7917",
+  "emingest[nomad] @ git+https://github.com/christophys/EMingest.git@b08390688662c8a3374f4a4d5abd25157a9d4c47",
 ]
 jupyter = ["jupyter-events"]
 gpu-action = []
