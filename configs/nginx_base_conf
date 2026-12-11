@@ -392,15 +392,22 @@ location ~ /api/v1/(.*/download|uploads/[^/]+/export/?$) {
 # Legacy bundle endpoints support both imports and exports.
 location ~ /api/v1/uploads/[^/]+/bundle/?$ {
     client_max_body_size 35g;
+    client_body_timeout 600s;
+    proxy_send_timeout 3600s;
+    proxy_read_timeout 3600s;
     proxy_request_buffering off;
     proxy_buffering off;
     proxy_pass http://nomad-app-backend;
 }
 
-# Stream uploads and imports without buffering the request.
+# Stream uploads and imports without buffering the request. Large uploads (GBs through the
+# institute gateway) need more than nginx's default of 60 s between two reads/writes.
 location ~ /api/v1/uploads(/?$|/import/?$|/[^/]+/raw(/|$)) {
     client_max_body_size 35g;
+    client_body_timeout 600s;
     proxy_request_buffering off;
+    proxy_send_timeout 3600s;
+    proxy_read_timeout 3600s;
     proxy_pass http://nomad-app-backend;
 }
 
