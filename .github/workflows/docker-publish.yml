@@ -97,6 +97,10 @@ jobs:
           PLUGIN_TESTS_CI_NODE_INDEX: ${{ matrix.group }}
           # the overrides of pyproject.toml (zarr 3, pynxtools of #911) also for the plugins' test environments
           UV_OVERRIDE: ${{ github.workspace }}/uv-overrides.txt
+          # torch==...+cpu (fitLARBED) is only on the PyTorch CPU index ([tool.uv.sources] does not reach the
+          # requirements the plugin tests install); exact pins, so the best match across indexes is safe
+          UV_EXTRA_INDEX_URL: https://download.pytorch.org/whl/cpu
+          UV_INDEX_STRATEGY: unsafe-best-match
         run: |
           # Convert line-separated plugin names to the CLI's comma-separated format.
           PLUGINS_STRING=$(echo "$PLUGIN_TESTS_PLUGINS_TO_SKIP" | tr '\n' ',' | sed 's/,$//')
