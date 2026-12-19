@@ -43,6 +43,9 @@ RUN apt-get update \
  && apt-get install --yes --quiet --no-install-recommends \
        libgomp1 \
        libmagic1 \
+       # C compiler: fitLARBED compiles its small C kernels (-march=native) on the computer that runs them
+       gcc \
+       libc6-dev \
        curl \
        zip \
        unzip \

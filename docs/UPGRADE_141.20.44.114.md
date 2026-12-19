@@ -1,7 +1,7 @@
 # Upgrading the Oasis on 141.20.44.114
 
 The Oasis runs from `/data-pool` on the server. This distribution adds the
-inlineHolo, fit4DSTEM and EMingest plugins (dashboards and actions) to NOMAD 2.0.1.
+inlineHolo, fit4DSTEM, EMingest and fitLARBED plugins (dashboards and actions) to NOMAD 2.0.1.
 
 ## Changes against the template
 
@@ -82,6 +82,7 @@ curl https://elabftw.physik.hu-berlin.de/backend/alive
 curl https://elabftw.physik.hu-berlin.de/backend/dashboards/emingest/healthz
 curl https://elabftw.physik.hu-berlin.de/backend/dashboards/inlineholo/healthz
 curl https://elabftw.physik.hu-berlin.de/backend/dashboards/fit4dstem/healthz
+curl https://elabftw.physik.hu-berlin.de/backend/dashboards/fitlarbed/healthz
 ```
 URLs now start with `/backend/` instead of `/nomad-oasis/` (old links are redirected).
 
