@@ -21,6 +21,17 @@ for a in "$@"; do
   case "$a" in --no-prune) PRUNE=0 ;; --foreground) FOREGROUND=1 ;; esac
 done
 
+# ------------------------------------------------------------------ newest version of this script
+if [[ -z "${NOMAD_UPDATE_DETACHED:-}" && -z "${NOMAD_UPDATE_SELF:-}" ]]; then
+  me="$(readlink -f "$0")"
+  if curl -fsSL "$RAW/update_nomad.sh" -o "$me.new" 2>/dev/null && bash -n "$me.new" && ! cmp -s "$me" "$me.new"; then
+    mv -f "$me.new" "$me"; chmod +x "$me"
+    echo "update_nomad.sh was updated to the newest version from the repo"
+    NOMAD_UPDATE_SELF=1 exec bash "$me" "$@"
+  fi
+  rm -f "$me.new"
+fi
+
 # ------------------------------------------------------------------ detach (survives logout)
 if [[ $FOREGROUND == 0 && -z "${NOMAD_UPDATE_DETACHED:-}" ]]; then
   [[ -f "$LOG" ]] && mv -f "$LOG" "$LOG.previous"
@@ -87,29 +98,36 @@ dc restart proxy || true
 # ------------------------------------------------------------------ 5. wait for the app
 log "== 5. waiting for the app (up to $APP_WAIT_MIN min; usually 5-15)"
 deadline=$(( $(date +%s) + APP_WAIT_MIN * 60 ))
-state=""
+state=""; app_ok=0
+first_host=${HOSTS%% *}
 while :; do
   cid=$(dc ps -q app 2>/dev/null)
   state=$(docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' "$cid" 2>/dev/null)
-  [[ "$state" == "healthy" ]] && break
+  if [[ "$state" == "healthy" ]]; then app_ok=1; break; fi
+  # no health check in this docker-compose.yml: "running" + the API answers
+  if [[ "$state" == "running" ]] && \
+     [[ $(curl -s -o /dev/null -w '%{http_code}' "https://$first_host/backend/alive") == 200 ]]; then app_ok=1; break; fi
   if [[ $(date +%s) -gt $deadline ]]; then
+    log "WARNING: app not ready after $APP_WAIT_MIN min (state: ${state:-none}) -- restarting north and proxy anyway"
     dc ps
     dc logs --tail 60 app
-    fail "app not healthy after $APP_WAIT_MIN min (state: ${state:-none})"
+    break
   fi
   log "   app: ${state:-starting} ..."
   sleep 60
 done
-log "app is healthy after $(( ($(date +%s) - T0) / 60 )) min"
+[[ $app_ok == 1 ]] && log "app is ready after $(( ($(date +%s) - T0) / 60 )) min"
 
 # NORTH and the proxy once more, now that the app answers (hub login, fresh config.js)
-dc up -d north > /dev/null 2>&1 || true
-dc restart north proxy
+log "== restarting north and proxy (in $OASIS_DIR)"
+dc up -d north || log "WARNING: docker compose up -d north failed"
+dc restart north proxy || log "WARNING: docker compose restart north proxy failed"
 sleep 20
 
 # ------------------------------------------------------------------ 6. checks
 log "== 6. checks"
 problems=0
+[[ $app_ok == 1 ]] || problems=$((problems + 1))
 dc exec -T proxy nginx -t || problems=$((problems + 1))
 for h in $HOSTS; do
   alive=$(curl -s -o /dev/null -w '%{http_code}' "https://$h/backend/alive")
