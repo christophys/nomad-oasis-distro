@@ -42,16 +42,16 @@ plugins = [
   "nomad-north-vesta==0.1.5",
   "nomad-north-pyiron==0.1.3",
   # Plain entries with the same commits: nomad-plugin-tests cannot match "name[extra]" to a commit.
-  "inlineholo @ git+https://github.com/christophys/inlineHolo.git@95e7571a188989d91cf0764298b91cc1ab2168bb",
-  "fit4dstem @ git+https://github.com/christophys/fit4DSTEM.git@eb92f39460a3e02cdcb3c1841fd72a5765f3d5b8",
-  "emingest @ git+https://github.com/christophys/EMingest.git@9d438665f4df1bc14465d7e65ae173675b86f279",
-  "fitlarbed @ git+https://github.com/christophys/fitLARBED.git@0e5d2046e7073777e997c219487a76234168ca3a",
-  "inlineholo[nomad] @ git+https://github.com/christophys/inlineHolo.git@95e7571a188989d91cf0764298b91cc1ab2168bb",
-  "fit4dstem[nomad,bloch] @ git+https://github.com/christophys/fit4DSTEM.git@eb92f39460a3e02cdcb3c1841fd72a5765f3d5b8",
-  "emingest[nomad] @ git+https://github.com/christophys/EMingest.git@9d438665f4df1bc14465d7e65ae173675b86f279",
+  "inlineholo @ git+https://github.com/christophys/inlineHolo.git@42f08c76f823218c08b31970b7b84525459dfdbb",
+  "fit4dstem @ git+https://github.com/christophys/fit4DSTEM.git@0b9088e58b042a865942de14a872d2bf90c9d2a1",
+  "emingest @ git+https://github.com/christophys/EMingest.git@4fe6bfe5fb7e5e245c32b9f9fe557f81be8f191b",
+  "fitlarbed @ git+https://github.com/christophys/fitLARBED.git@dab3f3d48a22950d6cb10b2372e9c7df3d0342d4",
+  "inlineholo[nomad] @ git+https://github.com/christophys/inlineHolo.git@42f08c76f823218c08b31970b7b84525459dfdbb",
+  "fit4dstem[nomad,bloch] @ git+https://github.com/christophys/fit4DSTEM.git@0b9088e58b042a865942de14a872d2bf90c9d2a1",
+  "emingest[nomad] @ git+https://github.com/christophys/EMingest.git@4fe6bfe5fb7e5e245c32b9f9fe557f81be8f191b",
   # PyTorch for fitLARBED, listed here so that [tool.uv.sources] (CPU build) applies to it
   "torch",
-  "fitlarbed[nomad] @ git+https://github.com/christophys/fitLARBED.git@0e5d2046e7073777e997c219487a76234168ca3a",
+  "fitlarbed[nomad] @ git+https://github.com/christophys/fitLARBED.git@dab3f3d48a22950d6cb10b2372e9c7df3d0342d4",
 ]
 jupyter = ["jupyter-events"]
 gpu-action = []
