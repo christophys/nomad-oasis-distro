@@ -122,6 +122,13 @@ while :; do
 done
 [[ $app_ok == 1 ]] && log "app is ready after $(( ($(date +%s) - T0) / 60 )) min"
 
+# NOMAD keeps its /info answer (with the list of plugins and dashboards the GUI shows) for a day in MongoDB:
+# without clearing it, new dashboards appear only the next day
+log "== clearing NOMAD's cache (list of plugins and dashboards)"
+dc exec -T app python -c 'from nomad import infrastructure; infrastructure.setup_mongo()
+from nomad.mongo.cache import MongoCache; print("   removed", MongoCache.objects.delete(), "cache entries")' \
+  || log "WARNING: could not clear the cache"
+
 # NORTH and the proxy once more, now that the app answers (hub login, fresh config.js)
 log "== starting the remaining services, restarting north and proxy (in $OASIS_DIR)"
 dc up -d --remove-orphans || log "WARNING: docker compose up -d failed again"
