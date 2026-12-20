@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Update the NOMAD Oasis to the latest images of github.com/christophys/nomad-oasis-distro (NOMAD, plugins,
-# dashboards EMingest / inlineHolo / fit4DSTEM, NORTH tools), re-apply the two-host fixes and restart.
+# dashboards EMingest / inlineHolo / fit4DSTEM / fitLARBED, NORTH tools), re-apply the two-host fixes and restart.
 #
 # Run from anywhere (e.g. your home directory):    bash update_nomad.sh
 # It continues in the background, so you can log out right away.  Progress:
@@ -92,8 +92,12 @@ done
 
 # ------------------------------------------------------------------ 4. restart
 log "== 4. restarting (containers with new images or configuration are recreated)"
-dc up -d --remove-orphans || fail "docker compose up"
-dc restart proxy || true
+# NB: "docker compose up" returns an error when the app is not yet healthy within its health-check time
+# ("dependency failed to start: container nomad_oasis_app is unhealthy") -- normal while NOMAD starts up.
+# The services that wait for the app are started again below, once it is ready.
+if ! dc up -d --remove-orphans; then
+  log "docker compose up reported an error (usually: the app is still starting) -- waiting for the app"
+fi
 
 # ------------------------------------------------------------------ 5. wait for the app
 log "== 5. waiting for the app (up to $APP_WAIT_MIN min; usually 5-15)"
@@ -119,8 +123,8 @@ done
 [[ $app_ok == 1 ]] && log "app is ready after $(( ($(date +%s) - T0) / 60 )) min"
 
 # NORTH and the proxy once more, now that the app answers (hub login, fresh config.js)
-log "== restarting north and proxy (in $OASIS_DIR)"
-dc up -d north || log "WARNING: docker compose up -d north failed"
+log "== starting the remaining services, restarting north and proxy (in $OASIS_DIR)"
+dc up -d --remove-orphans || log "WARNING: docker compose up -d failed again"
 dc restart north proxy || log "WARNING: docker compose restart north proxy failed"
 sleep 20
 
@@ -140,10 +144,21 @@ for h in $HOSTS; do
   [[ "$api" == *"$h"* ]] || problems=$((problems + 1))
   [[ -z "$cb" || "$cb" == *"$h"* ]] || problems=$((problems + 1))
 done
+h1=${HOSTS%% *}
+for d in emingest inlineholo fit4dstem fitlarbed; do
+  code=$(curl -s -o /dev/null -w '%{http_code}' "https://$h1/backend/dashboards/$d/healthz")
+  log "   dashboard $d: $code"
+  [[ "$code" == "200" ]] || problems=$((problems + 1))
+done
+if [[ "$(dc logs --since 2h app 2>/dev/null | grep -c 'failed to mount dashboard')" != "0" ]]; then
+  log "   dashboards that NOMAD could not mount:"
+  dc logs --since 2h app 2>/dev/null | grep -A3 'failed to mount dashboard' | tail -20
+  problems=$((problems + 1))
+fi
 vers=$(dc exec -T app python -c '
 import importlib.metadata as m
 out = []
-for p in ("nomad-lab", "emingest", "inlineholo", "fit4dstem", "pynxtools", "pynxtools-em"):
+for p in ("nomad-lab", "emingest", "inlineholo", "fit4dstem", "fitlarbed", "torch", "pynxtools", "pynxtools-em"):
     try:
         out.append(f"{p} {m.version(p)}")
     except m.PackageNotFoundError:
