@@ -36,6 +36,11 @@ plugins:
           image: ghcr.io/christophys/nomad-oasis-distro/vesta:main
           seccomp_unconfined: true
           path_prefix: open
+      # EDMORE's TEM and SEM twins: image of this distribution (north/edmore); the dashboard "EDMORE digital twins"
+      # starts it for the user and opens the twins' overview (<server>/edmore/)
+      edmore_nomad.north_tools:edmore:
+        north_tool:
+          image: ghcr.io/christophys/nomad-oasis-distro/edmore:main
 
 meta:
   deployment: "oasis"

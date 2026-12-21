@@ -52,6 +52,9 @@ plugins = [
   # PyTorch for fitLARBED, listed here so that [tool.uv.sources] (CPU build) applies to it
   "torch",
   "fitlarbed[nomad] @ git+https://github.com/christophys/fitLARBED.git@70d9d0b871fcda219e6241fd3f223180eda721b1",
+  # EDMORE's digital twins: the dashboard (starts the user's EDMORE NORTH tool) and the NORTH tool; the package is
+  # EDMORE's nomad/ folder, at the commit north/edmore/Dockerfile builds the tool's image from (EDMORE_REF)
+  "edmore-nomad @ git+https://github.com/ben-mengz/EDMORE.git@d7bbfd18c6c9e49ac1e879aa6e3b56ff0537ba58#subdirectory=nomad",
 ]
 jupyter = ["jupyter-events"]
 gpu-action = []
