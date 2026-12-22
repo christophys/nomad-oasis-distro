@@ -157,7 +157,7 @@ jobs:
             dockerfile: north/vesta/Dockerfile
             target: ""
             image_suffix: /vesta
-          # EDMORE NORTH tool (EDMORE's TEM and SEM twins; contains the AutoScript client: keep the package private)
+          # EDMORE NORTH tool (EDMORE's TEM and SEM twins, scripted with openscript)
           - service: edmore
             dockerfile: north/edmore/Dockerfile
             target: ""

@@ -6,6 +6,9 @@
 # It continues in the background, so you can log out right away.  Progress:
 #     tail -f ~/nomad-update.log          result:  cat ~/nomad-update.status
 # Options:  --foreground  (do not detach)   --no-prune  (keep the old images)
+#           --restart     (restart the app and the workers even if there is no new image)
+# Without new images (and no changed configuration) nothing is restarted: the log then says which image the app
+# runs and since when.
 # Environment: OASIS_DIR (default /data-pool), APP_WAIT_MIN (default 40: how long to wait for the app)
 set -uo pipefail
 
@@ -16,9 +19,9 @@ STATUS="$HOME/nomad-update.status"
 LOCK="$HOME/.nomad-update.lock"
 RAW="https://raw.githubusercontent.com/christophys/nomad-oasis-distro/main/scripts"
 HOSTS="elabftw.physik.hu-berlin.de nomad.physik.hu-berlin.de"
-PRUNE=1; FOREGROUND=0
+PRUNE=1; FOREGROUND=0; FORCE=0
 for a in "$@"; do
-  case "$a" in --no-prune) PRUNE=0 ;; --foreground) FOREGROUND=1 ;; esac
+  case "$a" in --no-prune) PRUNE=0 ;; --foreground) FOREGROUND=1 ;; --restart|--force) FORCE=1 ;; esac
 done
 
 # ------------------------------------------------------------------ newest version of this script
@@ -78,6 +81,13 @@ fi
 OASIS_DIR="$OASIS_DIR" bash scripts/fix_two_hosts.sh --files-only || fail "fix_two_hosts.sh"
 
 # ------------------------------------------------------------------ 3. pull the new images
+# the image the app runs now, and the one its tag points to
+app_running_image() { docker inspect -f '{{.Image}}' "$(dc ps -q app 2>/dev/null)" 2>/dev/null; }
+app_tag_image() {
+  local ref; ref=$(dc config --images 2>/dev/null | grep -m1 -E 'nomad-oasis-distro(:|$)')
+  [[ -n "$ref" ]] && docker image inspect -f '{{.Id}} {{.Created}}' "$ref" 2>/dev/null
+}
+BEFORE=$(app_running_image)
 log "== 3. pulling images (NOMAD with plugins and dashboards, NORTH tools)"
 for i in 1 2 3; do
   dc pull --quiet && break
@@ -91,12 +101,28 @@ for img in $(grep -oE 'image:[[:space:]]*[^[:space:]#]+' configs/nomad.yaml 2>/d
 done
 
 # ------------------------------------------------------------------ 4. restart
+read -r TAG_ID TAG_CREATED <<< "$(app_tag_image)"
+if [[ -n "$TAG_ID" && "$TAG_ID" == "$BEFORE" && $FORCE == 0 ]]; then
+  since=$(docker inspect -f '{{.State.StartedAt}}' "$(dc ps -q app)" 2>/dev/null | cut -c1-19 | tr T ' ')
+  log "   no new image: the app already runs the newest one (built ${TAG_CREATED:0:19}, app running since $since UTC)"
+  log "   -> nothing to restart; use  bash update_nomad.sh --restart  to restart the app and the workers anyway"
+elif [[ -n "$TAG_ID" && "$TAG_ID" == "$BEFORE" ]]; then
+  log "   no new image (built ${TAG_CREATED:0:19}); --restart: the app and the workers are restarted anyway"
+elif [[ -n "$TAG_ID" ]]; then
+  log "   new image for the app (built ${TAG_CREATED:0:19}): the app and the workers will be restarted"
+fi
 log "== 4. restarting (containers with new images or configuration are recreated)"
 # NB: "docker compose up" returns an error when the app is not yet healthy within its health-check time
 # ("dependency failed to start: container nomad_oasis_app is unhealthy") -- normal while NOMAD starts up.
 # The services that wait for the app are started again below, once it is ready.
 if ! dc up -d --remove-orphans; then
   log "docker compose up reported an error (usually: the app is still starting) -- waiting for the app"
+fi
+if [[ $FORCE == 1 ]]; then
+  # only NOMAD itself (app, workers); databases, search index and temporal keep running
+  svc=$(dc config --services 2>/dev/null | grep -xE 'app|worker|cpu_worker|.*_worker' | tr '\n' ' ')
+  log "   --restart: recreating $svc"
+  dc up -d --no-deps --force-recreate $svc || log "docker compose up --force-recreate reported an error -- waiting for the app"
 fi
 
 # ------------------------------------------------------------------ 5. wait for the app

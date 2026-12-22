@@ -36,7 +36,7 @@ Interactive apps, listed in the NOMAD GUI and reachable at `https://elabftw.phys
 | **Inline holography** | `inlineholo` | Exit-wave reconstruction from TEM focal series: Thon-ring fit, FRWR alignment, FRWR / TIE / Schiske / MAL reconstruction, DIH strain, NXem export to NOMAD | [inlineHolo](https://github.com/christophys/inlineHolo) |
 | **4D-STEM CBED fitting** | `fit4dstem` | Maps of thickness, tilt, Ti displacement, strain, polarization and field from 4D-STEM data of ferroelectric superlattices; Nion export conversion, Bloch-wave monotonicity analysis (abTEM), jobs on the GPU cluster; NXem export, ELN and workflow | [fit4DSTEM](https://github.com/christophys/fit4DSTEM) |
 | **LARBED structure factors** | `fitlarbed` | Background-subtracted intensities from large-angle rocking-beam electron diffraction and dynamical refinement of structure factors with strong and weak beams, here (PyTorch, CPU) or on the GPU cluster (SLURM) | [fitLARBED](https://github.com/christophys/fitLARBED) |
-| **EDMORE digital twins** | `edmore` | EDMORE's simulated Talos / Titan TEM (AutoScript TEM API) and ZEISS GeminiSEM 500 (SmartSEM Remote API): starts the user's own EDMORE container (NORTH tool `edmore`) and opens the twins' overview, with their pages, their Python workbenches and JupyterLab to script them; the user's uploads are in `~/uploads` | [EDMORE](https://github.com/ben-mengz/EDMORE) (`nomad/`) |
+| **EDMORE digital twins** | `edmore` | EDMORE's simulated Talos / Titan TEM (scripted with EDMORE's openscript client) and ZEISS GeminiSEM 500 (SmartSEM Remote API): starts the user's own EDMORE container (NORTH tool `edmore`) and opens the twins' overview, with their pages, their Python workbenches and JupyterLab to script them; the user's uploads are in `~/uploads` | [EDMORE](https://github.com/ben-mengz/EDMORE) (`nomad/`) |
 
 ### Actions
 
@@ -74,9 +74,9 @@ the handling of the file the tool is started from (`north/`): a Jupyter Server e
 ² EDMORE's TEM and SEM twins (`north/edmore`): JupyterLab with the twins of EDMORE (`vendor/`, at the commit of
 `edmore-nomad` in `pyproject.toml`) and its gateway, which jupyter-server-proxy serves at `<server>/edmore/`: it
 starts both twins and serves their pages and workbenches under that path. The twins' workbenches run Python, so they
-run in this per-user container and never in the NOMAD app. The image contains Thermo Fisher's AutoScript TEM client
-(EDMORE `vendor/talos-twin/wheels`): keep the package `nomad-oasis-distro/edmore` private on GitHub, and log the
-Oasis server in to ghcr.io to pull it.
+run in this per-user container and never in the NOMAD app. Notebooks script the TEM twin with EDMORE's own client
+`openscript` (`from openscript import TemMicroscopeClient`; the names of the AutoScript TEM API) and the SEM twin with
+`sem_twin.client`. The image contains no vendor client (EDMORE's `vendor/talos-twin/wheels` is left out).
 
 ### Notes on the packages
 
