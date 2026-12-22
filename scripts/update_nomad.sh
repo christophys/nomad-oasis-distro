@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Update the NOMAD Oasis to the latest images of github.com/christophys/nomad-oasis-distro (NOMAD, plugins,
-# dashboards EMingest / inlineHolo / fit4DSTEM / fitLARBED, NORTH tools), re-apply the two-host fixes and restart.
+# dashboards EMingest / inlineHolo / fit4DSTEM / fitLARBED, NORTH tools) and restart what changed.
 #
-# Run from anywhere (e.g. your home directory):    bash update_nomad.sh
+# Run in the Oasis folder (the one with docker-compose.yaml), or anywhere with OASIS_DIR=<that folder>:
+#     bash update_nomad.sh
 # It continues in the background, so you can log out right away.  Progress:
 #     tail -f ~/nomad-update.log          result:  cat ~/nomad-update.status
 # Options:  --foreground  (do not detach)   --no-prune  (keep the old images)
@@ -15,16 +16,21 @@
 # each dashboard start a second Solara server with that code: new page loads get the new version, open sessions stay
 # on the old one until they are closed. NOMAD (API, GUI, schemas, actions) keeps running unchanged. If any other
 # package changed, it stops and asks for a normal update. The next normal update recreates the app from the image.
-# Environment: OASIS_DIR (default /data-pool), APP_WAIT_MIN (default 40: how long to wait for the app)
+# Environment: OASIS_DIR (default: the current folder if it has a docker-compose.y(a)ml, else /data-pool),
+#   NOMAD_HOSTS (host names to check after the update; default: the line "# nomad_hosts: ..." of
+#   configs/nginx_maps_conf, written by scripts/set_host.sh, else services.api_host of configs/nomad.yaml),
+#   APP_WAIT_MIN (default 40: how long to wait for the app)
 set -uo pipefail
 
-OASIS_DIR="${OASIS_DIR:-/data-pool}"
+if [[ -z "${OASIS_DIR:-}" ]]; then
+  if [[ -f docker-compose.yml || -f docker-compose.yaml ]]; then OASIS_DIR="$PWD"; else OASIS_DIR=/data-pool; fi
+fi
+export OASIS_DIR
 APP_WAIT_MIN="${APP_WAIT_MIN:-40}"
 LOG="$HOME/nomad-update.log"
 STATUS="$HOME/nomad-update.status"
 LOCK="$HOME/.nomad-update.lock"
 RAW="https://raw.githubusercontent.com/christophys/nomad-oasis-distro/main/scripts"
-HOSTS="elabftw.physik.hu-berlin.de nomad.physik.hu-berlin.de"
 PRUNE=1; FOREGROUND=0; FORCE=0; DASH=0
 for a in "$@"; do
   case "$a" in --no-prune) PRUNE=0 ;; --foreground) FOREGROUND=1 ;; --restart|--force) FORCE=1 ;;
@@ -64,6 +70,13 @@ cd "$OASIS_DIR" || fail "no folder $OASIS_DIR"
 COMPOSE=docker-compose.yml; [[ -f $COMPOSE ]] || COMPOSE=docker-compose.yaml
 [[ -f $COMPOSE ]] || fail "no docker-compose.yml in $OASIS_DIR"
 dc() { docker compose -f "$COMPOSE" "$@"; }
+# the host names of this Oasis
+HOSTS="${NOMAD_HOSTS:-}"
+[[ -n "$HOSTS" ]] || HOSTS=$(sed -n 's/^# nomad_hosts:[[:space:]]*//p' configs/nginx_maps_conf 2>/dev/null | head -1)
+[[ -n "$HOSTS" ]] || HOSTS=$(sed -n 's/^[[:space:]]*api_host:[[:space:]]*"\{0,1\}\([^"[:space:]#]*\).*/\1/p' configs/nomad.yaml 2>/dev/null | head -1)
+# the HU server, set up before set_host.sh existed
+[[ "$HOSTS" == "elabftw.physik.hu-berlin.de" ]] && HOSTS="elabftw.physik.hu-berlin.de nomad.physik.hu-berlin.de"
+[[ -n "$HOSTS" ]] || fail "no host name: set NOMAD_HOSTS or run scripts/set_host.sh"
 docker info > /dev/null 2>&1 || fail "docker is not usable by $(whoami)"
 
 # the image the app runs now, and the one its tag points to
@@ -204,7 +217,8 @@ if [[ -n "$free_gb" && "$free_gb" -lt 25 ]]; then
   docker image prune -f
 fi
 
-# ------------------------------------------------------------------ 2. host fixes (files only)
+# ------------------------------------------------------------------ 2. host fixes (files only; HU server)
+if [[ " $HOSTS " == *" nomad.physik.hu-berlin.de "* ]]; then
 log "== 2. two-host fixes (configs/nginx_*_conf, $COMPOSE)"
 mkdir -p scripts
 if curl -fsSL "$RAW/fix_two_hosts.sh" -o scripts/fix_two_hosts.sh.new; then
@@ -215,6 +229,9 @@ else
 fi
 [[ -f scripts/fix_two_hosts.sh ]] || fail "scripts/fix_two_hosts.sh missing"
 OASIS_DIR="$OASIS_DIR" bash scripts/fix_two_hosts.sh --files-only || fail "fix_two_hosts.sh"
+else
+log "== 2. host names: $HOSTS"
+fi
 
 # ------------------------------------------------------------------ 3. pull the new images
 BEFORE=$(app_running_image)

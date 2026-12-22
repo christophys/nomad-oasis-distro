@@ -103,6 +103,22 @@ In this README you will find instructions for:
 12. [Updating the distribution from the template](#updating-the-distribution-from-the-template)
 13. [Solving common issues](#faqtrouble-shooting)
 
+## Installing this distribution at another institution
+
+The configuration in `configs/` is the one of the HU Berlin server. For your own server, after cloning:
+
+1. `bash scripts/set_host.sh oasis.your-institute.org` (several names: list them all, the main one first). It sets
+   `services.api_host` in `configs/nomad.yaml` and the host names the proxy accepts (`configs/nginx_maps_conf`,
+   `configs/nginx_base_conf`).
+2. In `configs/nomad.yaml`, remove `mongo: db_name: nomad_v1` (the database name of the HU server before its upgrade)
+   and, on Ubuntu 22.04 or later, the `seccomp_unconfined: true` lines of the desktop tools.
+3. `bash scripts/generate-env.sh` (secrets in `.env`, `.env.north`), TLS certificate and `nginx_https.conf` in the
+   `proxy` service of `docker-compose.yaml` (see [Steps before entering production](#steps-before-entering-production)).
+4. `sudo chown -R 1000 .volumes`, `docker compose pull`, `docker compose up -d`.
+
+Later updates: `bash scripts/update_nomad.sh` in that folder (see `docs/UPGRADE_141.20.44.114.md`, "Updating
+everything with one command"); it reads the host names written by `set_host.sh`.
+
 ## Deploying with Docker
 
 Below are instructions on how to deploy this NOMAD Oasis distribution using Docker. This is the default recommended way to get started.
