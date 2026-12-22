@@ -1971,6 +1971,39 @@ wheels = [
 ]
 
 [[package]]
+name = "edmore-nomad"
+version = "0.2.1"
+source = { url = "https://github.com/ben-mengz/EDMORE/archive/ecdf10f67c240f326ac194c78c41f8161209417f.tar.gz", subdirectory = "nomad" }
+sdist = { hash = "sha256:19d894404a4e14558e29cab8d4648da1a5174a1e88e508f6749d2dbc608d80d3" }
+
+[package.metadata]
+requires-dist = [
+    { name = "fastapi", marker = "extra == 'dev'" },
+    { name = "fastmcp", marker = "extra == 'north'" },
+    { name = "httpx", marker = "extra == 'dev'" },
+    { name = "httpx", marker = "extra == 'nomad'" },
+    { name = "httpx", marker = "extra == 'north'", specifier = ">=0.27" },
+    { name = "jupyter-server-proxy", marker = "extra == 'north'", specifier = ">=4.4" },
+    { name = "numba", marker = "extra == 'north'" },
+    { name = "numpy", marker = "extra == 'north'" },
+    { name = "opencv-python-headless", marker = "extra == 'north'" },
+    { name = "pillow", marker = "extra == 'north'" },
+    { name = "pydantic", marker = "extra == 'north'", specifier = ">=2" },
+    { name = "pytest", marker = "extra == 'dev'" },
+    { name = "pyyaml", marker = "extra == 'north'" },
+    { name = "requests", marker = "extra == 'north'" },
+    { name = "scikit-image", marker = "extra == 'north'" },
+    { name = "scipy", marker = "extra == 'north'" },
+    { name = "starlette", marker = "extra == 'dev'" },
+    { name = "starlette", marker = "extra == 'north'", specifier = ">=0.40" },
+    { name = "uvicorn", marker = "extra == 'dev'" },
+    { name = "uvicorn", marker = "extra == 'north'", specifier = ">=0.30" },
+    { name = "websockets", marker = "extra == 'dev'" },
+    { name = "websockets", marker = "extra == 'north'", specifier = ">=12" },
+]
+provides-extras = ["nomad", "north", "dev"]
+
+[[package]]
 name = "elastic-transport"
 version = "9.4.2"
 source = { registry = "https://gitlab.mpcdf.mpg.de/api/v4/projects/2187/packages/pypi/simple" }
@@ -5392,6 +5425,7 @@ jupyter = [
     { name = "jupyter-events" },
 ]
 plugins = [
+    { name = "edmore-nomad" },
     { name = "emingest", extra = ["nomad"] },
     { name = "fit4dstem", extra = ["bloch", "nomad"] },
     { name = "fitlarbed", extra = ["nomad"] },
@@ -5410,6 +5444,7 @@ plugins = [
 
 [package.metadata]
 requires-dist = [
+    { name = "edmore-nomad", marker = "extra == 'plugins'", url = "https://github.com/ben-mengz/EDMORE/archive/ecdf10f67c240f326ac194c78c41f8161209417f.tar.gz", subdirectory = "nomad" },
     { name = "emingest", marker = "extra == 'plugins'", git = "https://github.com/christophys/EMingest.git?rev=f644fd635aeef3a789e4a986902b3b0ad9d8e6da" },
     { name = "emingest", extras = ["nomad"], marker = "extra == 'plugins'", git = "https://github.com/christophys/EMingest.git?rev=f644fd635aeef3a789e4a986902b3b0ad9d8e6da" },
     { name = "fit4dstem", marker = "extra == 'plugins'", git = "https://github.com/christophys/fit4DSTEM.git?rev=327599bdc43d03f41b989897a5cd3b9c744f2530" },

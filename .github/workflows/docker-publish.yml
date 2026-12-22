@@ -23,7 +23,10 @@ env:
   NOMAD_DOCS_REPO_REF: ""
   # If you want to skip the tests for some plugins, add them here as a single string where
   # each plugin is separated by a comma or a line break
-  PLUGIN_TESTS_PLUGINS_TO_SKIP: ""
+  # edmore-nomad lives in a subfolder of EDMORE: nomad-plugin-tests would run all of EDMORE's tests from its root
+  # (its own tests: EDMORE nomad/tests)
+  PLUGIN_TESTS_PLUGINS_TO_SKIP: |
+    edmore-nomad
 
 permissions:
   contents: write
@@ -125,6 +128,7 @@ jobs:
           - nionswift
           - fiji
           - vesta
+          - edmore
           # - gpu-action
         include:
           - service: app
@@ -153,6 +157,11 @@ jobs:
             dockerfile: north/vesta/Dockerfile
             target: ""
             image_suffix: /vesta
+          # EDMORE NORTH tool (EDMORE's TEM and SEM twins, scripted with openscript)
+          - service: edmore
+            dockerfile: north/edmore/Dockerfile
+            target: ""
+            image_suffix: /edmore
 
     steps:
       - uses: actions/checkout@v7
