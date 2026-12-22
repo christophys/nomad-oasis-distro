@@ -23,12 +23,12 @@ and how to customize it through [adding plugins](#adding-a-plugin).
 
 ## What this distribution contains
 
-NOMAD 2.0.1, (upgrade
-guide and server specifics: [docs/UPGRADE_141.20.44.114.md](docs/UPGRADE_141.20.44.114.md)).
+NOMAD 2.0.1, upgrade
+guide and server specifics: [docs/UPGRADE_141.20.44.114.md](docs/UPGRADE_141.20.44.114.md).
 
 ### Dashboards
 
-Interactive apps, listed in the NOMAD GUI and reachable at `https://elabftw.physik.hu-berlin.de/backend/dashboards/<path>/`.
+Interactive apps, listed in the NOMAD GUI:
 
 | Dashboard | Path | What it does | Plugin |
 |---|---|---|---|
