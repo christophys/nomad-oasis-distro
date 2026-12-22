@@ -23,7 +23,7 @@ and how to customize it through [adding plugins](#adding-a-plugin).
 
 ## What this distribution contains
 
-NOMAD 2.0.1, running at **https://elabftw.physik.hu-berlin.de** (upgrade
+NOMAD 2.0.1, (upgrade
 guide and server specifics: [docs/UPGRADE_141.20.44.114.md](docs/UPGRADE_141.20.44.114.md)).
 
 ### Dashboards
