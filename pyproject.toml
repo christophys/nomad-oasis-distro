@@ -53,8 +53,9 @@ plugins = [
   "torch",
   "fitlarbed[nomad] @ git+https://github.com/christophys/fitLARBED.git@f75ef311ffa339521b2a9efaf9d49f71035a564a",
   # EDMORE's digital twins: the dashboard (starts the user's EDMORE NORTH tool) and the NORTH tool; the package is
-  # EDMORE's nomad/ folder, at the commit north/edmore/Dockerfile builds the tool's image from (EDMORE_REF)
-  "edmore-nomad @ git+https://github.com/ben-mengz/EDMORE.git@2850592d8c4bf6d18c1d54d835d64d42901c4fce#subdirectory=nomad",
+  # EDMORE's nomad/ folder, at the commit north/edmore/Dockerfile builds the tool's image from (EDMORE_REF); the
+  # source archive of the commit, because uv would also clone EDMORE's submodule (an SSH address)
+  "edmore-nomad @ https://github.com/ben-mengz/EDMORE/archive/2850592d8c4bf6d18c1d54d835d64d42901c4fce.tar.gz#subdirectory=nomad",
 ]
 jupyter = ["jupyter-events"]
 gpu-action = []
