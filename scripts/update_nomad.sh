@@ -7,8 +7,14 @@
 #     tail -f ~/nomad-update.log          result:  cat ~/nomad-update.status
 # Options:  --foreground  (do not detach)   --no-prune  (keep the old images)
 #           --restart     (restart the app and the workers even if there is no new image)
+#           --dashboards  (only the code of the dashboards, without restarting NOMAD; see below)
 # Without new images (and no changed configuration) nothing is restarted: the log then says which image the app
 # runs and since when.
+# --dashboards: pulls the new app image and, if only the dashboards' packages (EMingest, inlineHolo, fit4DSTEM,
+# fitLARBED) changed in it, unpacks them into a folder of the running app (/tmp/nomad-dashboards/<image>) and lets
+# each dashboard start a second Solara server with that code: new page loads get the new version, open sessions stay
+# on the old one until they are closed. NOMAD (API, GUI, schemas, actions) keeps running unchanged. If any other
+# package changed, it stops and asks for a normal update. The next normal update recreates the app from the image.
 # Environment: OASIS_DIR (default /data-pool), APP_WAIT_MIN (default 40: how long to wait for the app)
 set -uo pipefail
 
@@ -19,9 +25,10 @@ STATUS="$HOME/nomad-update.status"
 LOCK="$HOME/.nomad-update.lock"
 RAW="https://raw.githubusercontent.com/christophys/nomad-oasis-distro/main/scripts"
 HOSTS="elabftw.physik.hu-berlin.de nomad.physik.hu-berlin.de"
-PRUNE=1; FOREGROUND=0; FORCE=0
+PRUNE=1; FOREGROUND=0; FORCE=0; DASH=0
 for a in "$@"; do
-  case "$a" in --no-prune) PRUNE=0 ;; --foreground) FOREGROUND=1 ;; --restart|--force) FORCE=1 ;; esac
+  case "$a" in --no-prune) PRUNE=0 ;; --foreground) FOREGROUND=1 ;; --restart|--force) FORCE=1 ;;
+               --dashboards) DASH=1 ;; esac
 done
 
 # ------------------------------------------------------------------ newest version of this script
@@ -59,6 +66,135 @@ COMPOSE=docker-compose.yml; [[ -f $COMPOSE ]] || COMPOSE=docker-compose.yaml
 dc() { docker compose -f "$COMPOSE" "$@"; }
 docker info > /dev/null 2>&1 || fail "docker is not usable by $(whoami)"
 
+# the image the app runs now, and the one its tag points to
+app_running_image() { docker inspect -f '{{.Image}}' "$(dc ps -q app 2>/dev/null)" 2>/dev/null; }
+app_tag_image() {
+  local ref; ref=$(dc config --images 2>/dev/null | grep -m1 -E 'nomad-oasis-distro(:|$)')
+  [[ -n "$ref" ]] && docker image inspect -f '{{.Id}} {{.Created}}' "$ref" 2>/dev/null
+}
+
+# ------------------------------------------------------------------ --dashboards: only the dashboards' code
+DASH_DISTS="emingest inlineholo fit4dstem fitlarbed"
+ND=/tmp/nomad-dashboards
+# name==version@commit of every installed distribution (without the dashboards' own)
+PY_DISTS='
+import importlib.metadata as m, json, re, sys
+skip = set(sys.argv[1:])
+out = set()
+for d in m.distributions():
+    n = re.sub(r"[-_.]+", "-", (d.metadata["Name"] or "").lower())
+    if not n or n in skip:
+        continue
+    c = ""
+    try:
+        c = json.loads(d.read_text("direct_url.json") or "{}").get("vcs_info", {}).get("commit_id", "")
+    except Exception:
+        pass
+    out.add(f"{n}=={d.version}" + (f"@{c[:12]}" if c else ""))
+print("\n".join(sorted(out)))
+'
+# a tar (to stdout) of the files of the dashboards' distributions, relative to site-packages
+PY_TAR='
+import importlib.metadata as m, io, os, sys, tarfile
+t = tarfile.open(fileobj=sys.stdout.buffer, mode="w|")
+for name in sys.argv[1:]:
+    d = m.distribution(name)
+    for f in d.files or []:
+        if str(f).startswith(".."):
+            continue
+        p = str(d.locate_file(f))
+        if os.path.isfile(p):
+            t.add(p, arcname=str(f))
+t.close()
+'
+PY_VERS='
+import importlib.metadata as m, sys
+print(", ".join(f"{p} {m.version(p)}" for p in sys.argv[1:]))
+'
+
+dashboards_update() {
+  log "== dashboards only: pulling the app image"
+  local before tag created short dir cur img new_d old_d
+  before=$(app_running_image)
+  [[ -n "$before" ]] || fail "the app does not run: use  bash update_nomad.sh"
+  dc pull --quiet app || fail "docker compose pull app"
+  read -r tag created <<< "$(app_tag_image)"
+  [[ -n "$tag" ]] || fail "could not find the app image"
+  short=${tag#sha256:}; short=${short:0:12}
+  dir="$ND/$short"
+  cur=$(dc exec -T app cat "$ND/current" 2>/dev/null | tr -d '\r')
+  if [[ "$tag" == "$before" ]]; then
+    log "   no new image: the app already runs the newest one (built ${created:0:19}) -> nothing to do"
+    echo "OK $(date '+%F %T'): no new image" > "$STATUS"; exit 0
+  fi
+  if [[ "$cur" == "$dir" ]]; then
+    log "   the dashboards already run the code of this image (built ${created:0:19}) -> nothing to do"
+    echo "OK $(date '+%F %T'): dashboards already current" > "$STATUS"; exit 0
+  fi
+  log "   new image built ${created:0:19}"
+  # the running dashboards must know how to take new code (plugins from 22 Dec 2026 on)
+  local ok; ok=$(dc exec -T app python -c '
+import importlib
+mods = ("emingest_nomad", "inlineholo_nomad", "fit4dstem_nomad", "fitlarbed_nomad")
+print("OK" if all(hasattr(importlib.import_module(m + ".dashboards.solara_proxy"), "read_overlay") for m in mods)
+      else "OLD")' 2>/dev/null | tr -d '\r' | tail -1)
+  [[ "$ok" == "OK" ]] || \
+    fail "the running dashboards cannot be updated in place yet: run one normal update first (bash update_nomad.sh)"
+  img="docker run --rm --entrypoint python $tag"
+  new_d=$($img -c "$PY_DISTS" $DASH_DISTS) || fail "could not list the packages of the new image"
+  old_d=$(dc exec -T app python -c "$PY_DISTS" $DASH_DISTS | tr -d '\r') || fail "could not list the packages of the app"
+  if [[ "$new_d" != "$old_d" ]]; then
+    log "   other packages than the dashboards' changed in the new image (- running, + new):"
+    diff <(echo "$old_d") <(echo "$new_d") | grep '^[<>]' | sed 's/^</     -/; s/^>/     +/' | head -40
+    fail "not only the dashboards changed: run a normal update (bash update_nomad.sh) instead"
+  fi
+  log "   dashboards now:  $(dc exec -T app python -c "$PY_VERS" $DASH_DISTS | tr -d '\r')"
+  log "   dashboards new:  $($img -c "$PY_VERS" $DASH_DISTS)"
+  log "== unpacking the new dashboard code into the app ($dir)"
+  $img -c "$PY_TAR" $DASH_DISTS | dc exec -T -u 0 app sh -c "
+    set -e; umask 022; mkdir -p $ND; chmod 755 $ND; rm -rf $dir.tmp; mkdir $dir.tmp; tar -x -C $dir.tmp
+    chmod -R go-w $dir.tmp; rm -rf $dir; mv $dir.tmp $dir" || fail "unpacking into the app"
+  dc exec -T -u 0 app sh -c "
+    set -e; for d in $ND/*/; do [ \"\${d%/}\" = $dir ] || [ \"\${d%/}\" = \"$cur\" ] || rm -rf \"\$d\"; done
+    echo $dir > $ND/current.tmp; chmod 644 $ND/current.tmp; mv $ND/current.tmp $ND/current" || fail "switching"
+  log "== waiting for the dashboards to start their new version (open sessions keep the old one)"
+  dc exec -T app python -c '
+import glob, os, sys, time
+names = sys.argv[1:]
+t0 = os.stat("'"$ND/current"'").st_mtime
+left, t_end = set(names), time.time() + 300
+while left and time.time() < t_end:
+    for n in sorted(left):
+        ports = glob.glob(f"/tmp/solara-{n}-*.lock.port")
+        if ports and max(os.stat(p).st_mtime for p in ports) >= t0:
+            print(f"   {n}: new version runs", flush=True)
+            left.discard(n)
+    time.sleep(2)
+for n in sorted(left):
+    print(f"   {n}: NOT switched within 5 min (see: docker logs nomad_oasis_app)", flush=True)
+sys.exit(len(left))' $DASH_DISTS
+  local problems=$?
+  local h1=${HOSTS%% *} d code
+  for d in $DASH_DISTS; do
+    code=$(curl -s -o /dev/null -w '%{http_code}' "https://$h1/backend/dashboards/$d/")
+    log "   dashboard $d: $code"
+    [[ "$code" == "200" ]] || problems=$((problems + 1))
+  done
+  local vers; vers=$(dc exec -T -e PYTHONPATH="$dir" app python -c "$PY_VERS" $DASH_DISTS | tr -d '\r')
+  log "   versions of the dashboards: $vers (NOMAD itself unchanged, not restarted)"
+  log "   the app still runs its old image; the next normal update recreates it from the new one"
+  local mins=$(( ($(date +%s) - T0) / 60 ))
+  if [[ $problems -gt 0 ]]; then
+    echo "DONE WITH $problems PROBLEM(S) $(date '+%F %T') after $mins min -- see $LOG" > "$STATUS"
+    log "finished with $problems problem(s) after $mins min"
+  else
+    echo "OK $(date '+%F %T') after $mins min (dashboards only). $vers" > "$STATUS"
+    log "finished OK after $mins min: reload a dashboard page to get the new version"
+  fi
+  exit 0
+}
+[[ $DASH == 1 ]] && dashboards_update
+
 # ------------------------------------------------------------------ 1. disk space
 log "== 1. disk space"
 df -h / /var/lib/docker "$OASIS_DIR" 2>/dev/null | sort -u
@@ -81,12 +217,6 @@ fi
 OASIS_DIR="$OASIS_DIR" bash scripts/fix_two_hosts.sh --files-only || fail "fix_two_hosts.sh"
 
 # ------------------------------------------------------------------ 3. pull the new images
-# the image the app runs now, and the one its tag points to
-app_running_image() { docker inspect -f '{{.Image}}' "$(dc ps -q app 2>/dev/null)" 2>/dev/null; }
-app_tag_image() {
-  local ref; ref=$(dc config --images 2>/dev/null | grep -m1 -E 'nomad-oasis-distro(:|$)')
-  [[ -n "$ref" ]] && docker image inspect -f '{{.Id}} {{.Created}}' "$ref" 2>/dev/null
-}
 BEFORE=$(app_running_image)
 log "== 3. pulling images (NOMAD with plugins and dashboards, NORTH tools)"
 for i in 1 2 3; do

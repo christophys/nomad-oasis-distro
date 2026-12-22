@@ -177,6 +177,33 @@ tail -f ~/nomad-update.log        # progress (Ctrl+C stops watching, not the upd
 cat ~/nomad-update.status         # RUNNING / OK / FAILED / DONE WITH n PROBLEM(S)
 ```
 
+Without a new image nothing is restarted; the log says so. `bash update_nomad.sh --restart` restarts the app and
+the workers anyway (not the databases).
+
+### Only the dashboards, without restarting NOMAD
+
+```
+bash update_nomad.sh --dashboards
+```
+
+pulls the new app image and checks that only the dashboards' packages (EMingest, inlineHolo, fit4DSTEM, fitLARBED)
+differ from what the app runs. It then unpacks them into the running app (`/tmp/nomad-dashboards/<image>`). Each
+dashboard starts a second Solara server with the new code:
+
+* page loads and reloads get the new version;
+* sessions that are open stay on the old server until their tab is closed, so nobody loses work;
+* the old server then ends (at the latest after 24 h, `SOLARA_DRAIN_HOURS`).
+
+NOMAD's API, GUI and uploads keep running throughout. The update takes seconds. What it does not change:
+
+* NOMAD's own code, schemas, parsers and the actions run by the workers;
+* the dashboards' names and descriptions on the overview page.
+
+If any other package changed in the image (NOMAD, pynxtools, a new library, …), the script lists it and stops: run
+a normal update then. The next normal update recreates the app from the new image, so the result is the same as
+after a full update. This needs plugins from 22 Dec 2026 on (EMingest 0.9.3, inlineHolo 0.5.1, fit4DSTEM 0.3.1,
+fitLARBED 0.3.2) to be running, i.e. one normal update first.
+
 ## Updating a plugin later
 
 Change its commit hash in `pyproject.toml`, push, wait for the images, then on the
@@ -195,7 +222,7 @@ Without `docker image prune` that disk fills up after a number of updates; the a
 restarts endlessly with `OSError: [Errno 28] No space left on device: '/app/run'`.
 `docker system df` shows how much space images, containers and caches take.
 
-The dashboards (EMingest, inlineHolo, fit4DSTEM) keep the files of a session in
+The dashboards (EMingest, inlineHolo, fit4DSTEM, fitLARBED) keep the files of a session in
 `.volumes/fs/tmp/dashboards` (data disk; `DASHBOARD_WORK_DIR` to change it) and
 remove folders of sessions unused for 24 h (`DASHBOARD_SESSION_MAX_AGE_H`).
 
