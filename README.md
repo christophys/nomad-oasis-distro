@@ -75,8 +75,10 @@ the handling of the file the tool is started from (`north/`): a Jupyter Server e
 `edmore-nomad` in `pyproject.toml`) and its gateway, which jupyter-server-proxy serves at `<server>/edmore/`: it
 starts both twins and serves their pages and workbenches under that path. The twins' workbenches run Python, so they
 run in this per-user container and never in the NOMAD app. Notebooks script the TEM twin with EDMORE's own client
-`openscript` (`from openscript import TemMicroscopeClient`; the names of the AutoScript TEM API) and the SEM twin with
-`sem_twin.client`. The image contains no vendor client (EDMORE's `vendor/talos-twin/wheels` is left out).
+`openscript`, through `edmore_nomad.tem` (`microscope = connect()`), and the SEM twin with `sem_twin.client`. The
+image contains no vendor client: EDMORE's `vendor/talos-twin/wheels` is left out. Another TEM client with the same
+interface can be built in with `--build-arg TEM_WHEELS=1 --build-arg TEM_CLIENT=<module>` (see
+`north/edmore/Dockerfile`); scripts that use `edmore_nomad.tem` stay as they are.
 
 ### Notes on the packages
 

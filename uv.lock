@@ -1972,9 +1972,9 @@ wheels = [
 
 [[package]]
 name = "edmore-nomad"
-version = "0.2.0"
-source = { url = "https://github.com/ben-mengz/EDMORE/archive/2850592d8c4bf6d18c1d54d835d64d42901c4fce.tar.gz", subdirectory = "nomad" }
-sdist = { hash = "sha256:9a24ae86d74334b9a67fa2777fab7b4e0581e752e59cfc4ecf940f1d8c14da7b" }
+version = "0.2.1"
+source = { url = "https://github.com/ben-mengz/EDMORE/archive/ecdf10f67c240f326ac194c78c41f8161209417f.tar.gz", subdirectory = "nomad" }
+sdist = { hash = "sha256:19d894404a4e14558e29cab8d4648da1a5174a1e88e508f6749d2dbc608d80d3" }
 
 [package.metadata]
 requires-dist = [
@@ -5444,7 +5444,7 @@ plugins = [
 
 [package.metadata]
 requires-dist = [
-    { name = "edmore-nomad", marker = "extra == 'plugins'", url = "https://github.com/ben-mengz/EDMORE/archive/2850592d8c4bf6d18c1d54d835d64d42901c4fce.tar.gz", subdirectory = "nomad" },
+    { name = "edmore-nomad", marker = "extra == 'plugins'", url = "https://github.com/ben-mengz/EDMORE/archive/ecdf10f67c240f326ac194c78c41f8161209417f.tar.gz", subdirectory = "nomad" },
     { name = "emingest", marker = "extra == 'plugins'", git = "https://github.com/christophys/EMingest.git?rev=df37f6d49eb23deb2399f8b1fdf374122f89a475" },
     { name = "emingest", extras = ["nomad"], marker = "extra == 'plugins'", git = "https://github.com/christophys/EMingest.git?rev=df37f6d49eb23deb2399f8b1fdf374122f89a475" },
     { name = "fit4dstem", marker = "extra == 'plugins'", git = "https://github.com/christophys/fit4DSTEM.git?rev=716914f37dd6eeb417a7eb4c9de1cda3bb7732c9" },
