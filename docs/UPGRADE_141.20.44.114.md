@@ -201,8 +201,8 @@ NOMAD's API, GUI and uploads keep running throughout. The update takes seconds. 
 
 If any other package changed in the image (NOMAD, pynxtools, a new library, …), the script lists it and stops: run
 a normal update then. The next normal update recreates the app from the new image, so the result is the same as
-after a full update. This needs plugins from 22 Dec 2026 on (EMingest 0.9.3, inlineHolo 0.5.1, fit4DSTEM 0.3.1,
-fitLARBED 0.3.2) to be running, i.e. one normal update first.
+after a full update. This needs plugins from 22 Dec 2026 on (EMingest 0.9.4, inlineHolo 0.5.2, fit4DSTEM 0.3.2,
+fitLARBED 0.3.3) to be running, i.e. one normal update first.
 
 ## Updating a plugin later
 

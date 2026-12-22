@@ -2061,8 +2061,8 @@ wheels = [
 
 [[package]]
 name = "emingest"
-version = "0.9.3"
-source = { git = "https://github.com/christophys/EMingest.git?rev=2bc1a0eaa69cf57e95ebcae53f6b11e635e62cee#2bc1a0eaa69cf57e95ebcae53f6b11e635e62cee" }
+version = "0.9.4"
+source = { git = "https://github.com/christophys/EMingest.git?rev=df37f6d49eb23deb2399f8b1fdf374122f89a475#df37f6d49eb23deb2399f8b1fdf374122f89a475" }
 dependencies = [
     { name = "ase" },
     { name = "h5py" },
@@ -2214,8 +2214,8 @@ wheels = [
 
 [[package]]
 name = "fit4dstem"
-version = "0.3.1"
-source = { git = "https://github.com/christophys/fit4DSTEM.git?rev=dbe43015fdf8f9d0ee2940e596480142b771e289#dbe43015fdf8f9d0ee2940e596480142b771e289" }
+version = "0.3.2"
+source = { git = "https://github.com/christophys/fit4DSTEM.git?rev=716914f37dd6eeb417a7eb4c9de1cda3bb7732c9#716914f37dd6eeb417a7eb4c9de1cda3bb7732c9" }
 dependencies = [
     { name = "ase" },
     { name = "emingest" },
@@ -2248,8 +2248,8 @@ nomad = [
 
 [[package]]
 name = "fitlarbed"
-version = "0.3.2"
-source = { git = "https://github.com/christophys/fitLARBED.git?rev=dd2d515b1a2bbc0a34fadffd555f8458d6b8015f#dd2d515b1a2bbc0a34fadffd555f8458d6b8015f" }
+version = "0.3.3"
+source = { git = "https://github.com/christophys/fitLARBED.git?rev=f3d26d085121666b8b18eec1fce3a120b2bbfa37#f3d26d085121666b8b18eec1fce3a120b2bbfa37" }
 dependencies = [
     { name = "h5py" },
     { name = "matplotlib" },
@@ -3095,8 +3095,8 @@ wheels = [
 
 [[package]]
 name = "inlineholo"
-version = "0.5.1"
-source = { git = "https://github.com/christophys/inlineHolo.git?rev=45ae54e274751acae43abd9b2dcd612b54b663b5#45ae54e274751acae43abd9b2dcd612b54b663b5" }
+version = "0.5.2"
+source = { git = "https://github.com/christophys/inlineHolo.git?rev=c0904467d19ec2c685cb83e1713693712c4d4367#c0904467d19ec2c685cb83e1713693712c4d4367" }
 dependencies = [
     { name = "emingest" },
     { name = "h5py" },
@@ -5445,14 +5445,14 @@ plugins = [
 [package.metadata]
 requires-dist = [
     { name = "edmore-nomad", marker = "extra == 'plugins'", url = "https://github.com/ben-mengz/EDMORE/archive/2850592d8c4bf6d18c1d54d835d64d42901c4fce.tar.gz", subdirectory = "nomad" },
-    { name = "emingest", marker = "extra == 'plugins'", git = "https://github.com/christophys/EMingest.git?rev=2bc1a0eaa69cf57e95ebcae53f6b11e635e62cee" },
-    { name = "emingest", extras = ["nomad"], marker = "extra == 'plugins'", git = "https://github.com/christophys/EMingest.git?rev=2bc1a0eaa69cf57e95ebcae53f6b11e635e62cee" },
-    { name = "fit4dstem", marker = "extra == 'plugins'", git = "https://github.com/christophys/fit4DSTEM.git?rev=dbe43015fdf8f9d0ee2940e596480142b771e289" },
-    { name = "fit4dstem", extras = ["bloch", "nomad"], marker = "extra == 'plugins'", git = "https://github.com/christophys/fit4DSTEM.git?rev=dbe43015fdf8f9d0ee2940e596480142b771e289" },
-    { name = "fitlarbed", marker = "extra == 'plugins'", git = "https://github.com/christophys/fitLARBED.git?rev=dd2d515b1a2bbc0a34fadffd555f8458d6b8015f" },
-    { name = "fitlarbed", extras = ["nomad"], marker = "extra == 'plugins'", git = "https://github.com/christophys/fitLARBED.git?rev=dd2d515b1a2bbc0a34fadffd555f8458d6b8015f" },
-    { name = "inlineholo", marker = "extra == 'plugins'", git = "https://github.com/christophys/inlineHolo.git?rev=45ae54e274751acae43abd9b2dcd612b54b663b5" },
-    { name = "inlineholo", extras = ["nomad"], marker = "extra == 'plugins'", git = "https://github.com/christophys/inlineHolo.git?rev=45ae54e274751acae43abd9b2dcd612b54b663b5" },
+    { name = "emingest", marker = "extra == 'plugins'", git = "https://github.com/christophys/EMingest.git?rev=df37f6d49eb23deb2399f8b1fdf374122f89a475" },
+    { name = "emingest", extras = ["nomad"], marker = "extra == 'plugins'", git = "https://github.com/christophys/EMingest.git?rev=df37f6d49eb23deb2399f8b1fdf374122f89a475" },
+    { name = "fit4dstem", marker = "extra == 'plugins'", git = "https://github.com/christophys/fit4DSTEM.git?rev=716914f37dd6eeb417a7eb4c9de1cda3bb7732c9" },
+    { name = "fit4dstem", extras = ["bloch", "nomad"], marker = "extra == 'plugins'", git = "https://github.com/christophys/fit4DSTEM.git?rev=716914f37dd6eeb417a7eb4c9de1cda3bb7732c9" },
+    { name = "fitlarbed", marker = "extra == 'plugins'", git = "https://github.com/christophys/fitLARBED.git?rev=f3d26d085121666b8b18eec1fce3a120b2bbfa37" },
+    { name = "fitlarbed", extras = ["nomad"], marker = "extra == 'plugins'", git = "https://github.com/christophys/fitLARBED.git?rev=f3d26d085121666b8b18eec1fce3a120b2bbfa37" },
+    { name = "inlineholo", marker = "extra == 'plugins'", git = "https://github.com/christophys/inlineHolo.git?rev=c0904467d19ec2c685cb83e1713693712c4d4367" },
+    { name = "inlineholo", extras = ["nomad"], marker = "extra == 'plugins'", git = "https://github.com/christophys/inlineHolo.git?rev=c0904467d19ec2c685cb83e1713693712c4d4367" },
     { name = "jupyter-events", marker = "extra == 'jupyter'" },
     { name = "nomad-gui", marker = "extra == 'plugins'", specifier = "==2.0.1" },
     { name = "nomad-lab", extras = ["dev", "infrastructure"], marker = "extra == 'dev'", specifier = "==2.0.1" },
