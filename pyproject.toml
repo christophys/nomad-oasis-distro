@@ -42,16 +42,19 @@ plugins = [
   "nomad-north-vesta==0.1.5",
   "nomad-north-pyiron==0.1.3",
   # Plain entries with the same commits: nomad-plugin-tests cannot match "name[extra]" to a commit.
-  "inlineholo @ git+https://github.com/christophys/inlineHolo.git@70529101389a9245f2fae6fc6f63ae7989e49136",
-  "fit4dstem @ git+https://github.com/christophys/fit4DSTEM.git@1277de4fad27830ca36dbc9763d790cbf9d5bfc5",
-  "emingest @ git+https://github.com/christophys/EMingest.git@87bfcc196f31c9e53ea7e22bc43fa9f96f31b750",
-  "fitlarbed @ git+https://github.com/christophys/fitLARBED.git@e21e2a1c0d72c4e6c75c96c86ed4824ca3d23e4b",
-  "inlineholo[nomad] @ git+https://github.com/christophys/inlineHolo.git@70529101389a9245f2fae6fc6f63ae7989e49136",
-  "fit4dstem[nomad,bloch] @ git+https://github.com/christophys/fit4DSTEM.git@1277de4fad27830ca36dbc9763d790cbf9d5bfc5",
-  "emingest[nomad] @ git+https://github.com/christophys/EMingest.git@87bfcc196f31c9e53ea7e22bc43fa9f96f31b750",
+  "inlineholo @ git+https://github.com/christophys/inlineHolo.git@b4f41bd6c380280f123bff04fcfbc87046e50660",
+  "fit4dstem @ git+https://github.com/christophys/fit4DSTEM.git@1dd17f80dcf7fd3f850b1931e0719b3215db6512",
+  "emingest @ git+https://github.com/christophys/EMingest.git@ed6ac9dc4b84d79dc22d0a0e0615055700f83e1f",
+  "fitlarbed @ git+https://github.com/christophys/fitLARBED.git@2c8f18b8f74b326567cddf1f5bbdb0f897aa0a03",
+  "nomad-data-assistant @ git+https://github.com/christophys/NOMAD_DataAssistant.git@c363a017d83e0888a1192ade0aa9e45869e8a8e2",
+  "inlineholo[nomad] @ git+https://github.com/christophys/inlineHolo.git@b4f41bd6c380280f123bff04fcfbc87046e50660",
+  "fit4dstem[nomad,bloch] @ git+https://github.com/christophys/fit4DSTEM.git@1dd17f80dcf7fd3f850b1931e0719b3215db6512",
+  "emingest[nomad] @ git+https://github.com/christophys/EMingest.git@ed6ac9dc4b84d79dc22d0a0e0615055700f83e1f",
+  # Data Assistant (EMingest for every technique of pynxtools and its plugins, with ELN functions)
+  "nomad-data-assistant[nomad] @ git+https://github.com/christophys/NOMAD_DataAssistant.git@c363a017d83e0888a1192ade0aa9e45869e8a8e2",
   # PyTorch for fitLARBED, listed here so that [tool.uv.sources] (CPU build) applies to it
   "torch",
-  "fitlarbed[nomad] @ git+https://github.com/christophys/fitLARBED.git@e21e2a1c0d72c4e6c75c96c86ed4824ca3d23e4b",
+  "fitlarbed[nomad] @ git+https://github.com/christophys/fitLARBED.git@2c8f18b8f74b326567cddf1f5bbdb0f897aa0a03",
   # EDMORE's digital twins: the dashboard (starts the user's EDMORE NORTH tool) and the NORTH tool; the package is
   # EDMORE's nomad/ folder ON THE BRANCH `nomad` (the NOMAD deployment of EDMORE; never main or hackathon), at the
   # commit north/edmore/Dockerfile builds the tool's image from (EDMORE_REF); the source archive of the commit,

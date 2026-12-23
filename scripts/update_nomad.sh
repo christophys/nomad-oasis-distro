@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Update the NOMAD Oasis to the latest images of github.com/christophys/nomad-oasis-distro (NOMAD, plugins,
-# dashboards EMingest / inlineHolo / fit4DSTEM / fitLARBED, NORTH tools) and restart what changed.
+# dashboards EMingest / Data Assistant / inlineHolo / fit4DSTEM / fitLARBED, NORTH tools) and restart what changed.
 #
 # Run in the Oasis folder (the one with docker-compose.yaml), or anywhere with OASIS_DIR=<that folder>:
 #     bash update_nomad.sh
@@ -11,7 +11,7 @@
 #           --dashboards  (only the code of the dashboards, without restarting NOMAD; see below)
 # Without new images (and no changed configuration) nothing is restarted: the log then says which image the app
 # runs and since when.
-# --dashboards: pulls the new app image and, if only the dashboards' packages (EMingest, inlineHolo, fit4DSTEM,
+# --dashboards: pulls the new app image and, if only the dashboards' packages (EMingest, Data Assistant, inlineHolo, fit4DSTEM,
 # fitLARBED) changed in it, unpacks them into a folder of the running app (/tmp/nomad-dashboards/<image>) and lets
 # each dashboard start a second Solara server with that code: new page loads get the new version, open sessions stay
 # on the old one until they are closed. NOMAD (API, GUI, schemas, actions) keeps running unchanged. If any other
@@ -87,7 +87,8 @@ app_tag_image() {
 }
 
 # ------------------------------------------------------------------ --dashboards: only the dashboards' code
-DASH_DISTS="emingest inlineholo fit4dstem fitlarbed"
+DASH_DISTS="emingest inlineholo fit4dstem fitlarbed nomad-data-assistant"
+DASH_IDS="emingest inlineholo fit4dstem fitlarbed data-assistant"      # their Solara servers / URL paths
 ND=/tmp/nomad-dashboards
 # name==version@commit of every installed distribution (without the dashboards' own)
 PY_DISTS='
@@ -185,10 +186,10 @@ while left and time.time() < t_end:
     time.sleep(2)
 for n in sorted(left):
     print(f"   {n}: NOT switched within 5 min (see: docker logs nomad_oasis_app)", flush=True)
-sys.exit(len(left))' $DASH_DISTS
+sys.exit(len(left))' $DASH_IDS
   local problems=$?
   local h1=${HOSTS%% *} d code
-  for d in $DASH_DISTS; do
+  for d in $DASH_IDS; do
     code=$(curl -s -o /dev/null -w '%{http_code}' "https://$h1/backend/dashboards/$d/")
     log "   dashboard $d: $code"
     [[ "$code" == "200" ]] || problems=$((problems + 1))
