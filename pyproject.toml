@@ -42,16 +42,16 @@ plugins = [
   "nomad-north-vesta==0.1.5",
   "nomad-north-pyiron==0.1.3",
   # Plain entries with the same commits: nomad-plugin-tests cannot match "name[extra]" to a commit.
-  "inlineholo @ git+https://github.com/christophys/inlineHolo.git@517f22028325512308141fc4909235fc23caad1d",
-  "fit4dstem @ git+https://github.com/christophys/fit4DSTEM.git@409a46b4f9725dc6cf730b154ce0e12d02385cef",
-  "emingest @ git+https://github.com/christophys/EMingest.git@f5b796a303fe1d6804e251b4ee0ff361cebafa25",
-  "fitlarbed @ git+https://github.com/christophys/fitLARBED.git@5a87240c8675891f0af71ad31782afdceb0e5da0",
-  "inlineholo[nomad] @ git+https://github.com/christophys/inlineHolo.git@517f22028325512308141fc4909235fc23caad1d",
-  "fit4dstem[nomad,bloch] @ git+https://github.com/christophys/fit4DSTEM.git@409a46b4f9725dc6cf730b154ce0e12d02385cef",
-  "emingest[nomad] @ git+https://github.com/christophys/EMingest.git@f5b796a303fe1d6804e251b4ee0ff361cebafa25",
+  "inlineholo @ git+https://github.com/christophys/inlineHolo.git@70529101389a9245f2fae6fc6f63ae7989e49136",
+  "fit4dstem @ git+https://github.com/christophys/fit4DSTEM.git@1277de4fad27830ca36dbc9763d790cbf9d5bfc5",
+  "emingest @ git+https://github.com/christophys/EMingest.git@87bfcc196f31c9e53ea7e22bc43fa9f96f31b750",
+  "fitlarbed @ git+https://github.com/christophys/fitLARBED.git@e21e2a1c0d72c4e6c75c96c86ed4824ca3d23e4b",
+  "inlineholo[nomad] @ git+https://github.com/christophys/inlineHolo.git@70529101389a9245f2fae6fc6f63ae7989e49136",
+  "fit4dstem[nomad,bloch] @ git+https://github.com/christophys/fit4DSTEM.git@1277de4fad27830ca36dbc9763d790cbf9d5bfc5",
+  "emingest[nomad] @ git+https://github.com/christophys/EMingest.git@87bfcc196f31c9e53ea7e22bc43fa9f96f31b750",
   # PyTorch for fitLARBED, listed here so that [tool.uv.sources] (CPU build) applies to it
   "torch",
-  "fitlarbed[nomad] @ git+https://github.com/christophys/fitLARBED.git@5a87240c8675891f0af71ad31782afdceb0e5da0",
+  "fitlarbed[nomad] @ git+https://github.com/christophys/fitLARBED.git@e21e2a1c0d72c4e6c75c96c86ed4824ca3d23e4b",
   # EDMORE's digital twins: the dashboard (starts the user's EDMORE NORTH tool) and the NORTH tool; the package is
   # EDMORE's nomad/ folder ON THE BRANCH `nomad` (the NOMAD deployment of EDMORE; never main or hackathon), at the
   # commit north/edmore/Dockerfile builds the tool's image from (EDMORE_REF); the source archive of the commit,
