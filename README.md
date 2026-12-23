@@ -7,6 +7,10 @@ transmission electron microscopy, listed
 [below](#what-this-distribution-contains). Further below are instructions for how to [deploy this distribution](#deploying-the-distribution)
 and how to customize it through [adding plugins](#adding-a-plugin).
 
+**Guide (PDF):** [A NOMAD Oasis with dashboards, actions and NORTH tools for electron microscopy](docs/NOMAD_Oasis_TEM_distribution_guide.pdf)
+— installing an Oasis at your institution, updates, EMingest and the functions it provides to the other
+dashboards (file loading, HPC jobs, transfers between Oases), and building your own dashboards and actions.
+
 > [!IMPORTANT]
 > Depending on the settings of the owner of this repository, the distributed image might
 > be private and require authentication to pull.
