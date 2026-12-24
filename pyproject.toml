@@ -46,12 +46,12 @@ plugins = [
   "fit4dstem @ git+https://github.com/christophys/fit4DSTEM.git@1dd17f80dcf7fd3f850b1931e0719b3215db6512",
   "emingest @ git+https://github.com/christophys/EMingest.git@ed6ac9dc4b84d79dc22d0a0e0615055700f83e1f",
   "fitlarbed @ git+https://github.com/christophys/fitLARBED.git@2c8f18b8f74b326567cddf1f5bbdb0f897aa0a03",
-  "nomad-data-assistant @ git+https://github.com/christophys/NOMAD_DataAssistant.git@f53be8b863cfb84b31b818325633662db44bedfe",
+  "nomad-data-assistant @ git+https://github.com/christophys/NOMAD_DataAssistant.git@bbe30cb0bb6cde95c864391e6bff9f0a52185a64",
   "inlineholo[nomad] @ git+https://github.com/christophys/inlineHolo.git@b4f41bd6c380280f123bff04fcfbc87046e50660",
   "fit4dstem[nomad,bloch] @ git+https://github.com/christophys/fit4DSTEM.git@1dd17f80dcf7fd3f850b1931e0719b3215db6512",
   "emingest[nomad] @ git+https://github.com/christophys/EMingest.git@ed6ac9dc4b84d79dc22d0a0e0615055700f83e1f",
   # Data Assistant (EMingest for every technique of pynxtools and its plugins, with ELN functions)
-  "nomad-data-assistant[nomad] @ git+https://github.com/christophys/NOMAD_DataAssistant.git@f53be8b863cfb84b31b818325633662db44bedfe",
+  "nomad-data-assistant[nomad] @ git+https://github.com/christophys/NOMAD_DataAssistant.git@bbe30cb0bb6cde95c864391e6bff9f0a52185a64",
   # PyTorch for fitLARBED, listed here so that [tool.uv.sources] (CPU build) applies to it
   "torch",
   "fitlarbed[nomad] @ git+https://github.com/christophys/fitLARBED.git@2c8f18b8f74b326567cddf1f5bbdb0f897aa0a03",
