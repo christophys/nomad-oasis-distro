@@ -43,12 +43,24 @@ plugins = [
   "nomad-north-vesta==0.1.5",
   "nomad-north-pyiron==0.1.3",
   # Plain entries with the same commits: nomad-plugin-tests cannot match "name[extra]" to a commit.
-  "inlineholo @ git+https://github.com/christophys/inlineHolo.git@95e7571a188989d91cf0764298b91cc1ab2168bb",
-  "fit4dstem @ git+https://github.com/christophys/fit4DSTEM.git@eb92f39460a3e02cdcb3c1841fd72a5765f3d5b8",
-  "emingest @ git+https://github.com/christophys/EMingest.git@a15a83a75dda76428afa6f228ae60843571e4950",
-  "inlineholo[nomad] @ git+https://github.com/christophys/inlineHolo.git@95e7571a188989d91cf0764298b91cc1ab2168bb",
-  "fit4dstem[nomad,bloch] @ git+https://github.com/christophys/fit4DSTEM.git@eb92f39460a3e02cdcb3c1841fd72a5765f3d5b8",
-  "emingest[nomad] @ git+https://github.com/christophys/EMingest.git@a15a83a75dda76428afa6f228ae60843571e4950",
+  "inlineholo @ git+https://github.com/christophys/inlineHolo.git@594324530f2f2f29481c21feb5a93b4e8bae6ca8",
+  "fit4dstem @ git+https://github.com/christophys/fit4DSTEM.git@349aebd404aa7d736e1a7a2570c8c0ede47d0386",
+  "emingest @ git+https://github.com/christophys/EMingest.git@649da2d99a2f34d5614c218e6d48ce37ef9714ef",
+  "fitlarbed @ git+https://github.com/christophys/fitLARBED.git@8a17b83c27ff4bc95bf27ba4160b09ff77973d79",
+  "nomad-data-assistant @ git+https://github.com/christophys/NOMAD_DataAssistant.git@f1053d5f167ae29bbbb748f1468bb632cc55e51e",
+  "inlineholo[nomad] @ git+https://github.com/christophys/inlineHolo.git@594324530f2f2f29481c21feb5a93b4e8bae6ca8",
+  "fit4dstem[nomad,bloch] @ git+https://github.com/christophys/fit4DSTEM.git@349aebd404aa7d736e1a7a2570c8c0ede47d0386",
+  "emingest[nomad] @ git+https://github.com/christophys/EMingest.git@649da2d99a2f34d5614c218e6d48ce37ef9714ef",
+  # Data Assistant (EMingest for every technique of pynxtools and its plugins, with ELN functions)
+  "nomad-data-assistant[nomad] @ git+https://github.com/christophys/NOMAD_DataAssistant.git@f1053d5f167ae29bbbb748f1468bb632cc55e51e",
+  # PyTorch for fitLARBED, listed here so that [tool.uv.sources] (CPU build) applies to it
+  "torch",
+  "fitlarbed[nomad] @ git+https://github.com/christophys/fitLARBED.git@8a17b83c27ff4bc95bf27ba4160b09ff77973d79",
+  # EDMORE's digital twins: the dashboard (starts the user's EDMORE NORTH tool) and the NORTH tool; the package is
+  # EDMORE's nomad/ folder ON THE BRANCH `nomad` (the NOMAD deployment of EDMORE; never main or hackathon), at the
+  # commit north/edmore/Dockerfile builds the tool's image from (EDMORE_REF); the source archive of the commit,
+  # because uv would also clone EDMORE's submodule (an SSH address)
+  "edmore-nomad @ https://github.com/ben-mengz/EDMORE/archive/264a23bdba8600079138f2a242b04ca235d52111.tar.gz#subdirectory=nomad",
 ]
 jupyter = ["jupyter-events"]
 gpu-action = []
@@ -68,6 +80,16 @@ prerelease = "if-necessary-or-explicit"
 override-dependencies = ["zarr>=3.1"]
 # the pynxtools version the Oasis runs with NOMAD 2.0.1 (0.17 regenerated its NOMAD schemas)
 constraint-dependencies = ["pynxtools==0.16.0"]
+
+# PyTorch (fitLARBED) as the CPU build: the server has no GPU, large fits run on the GPU cluster (SLURM);
+# the PyPI build would add ~4-5 GB of CUDA libraries to the image
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
 
 [tool.setuptools.packages.find]
 exclude = ["gui*", "docs*", "config*"]

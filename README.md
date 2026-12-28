@@ -7,6 +7,10 @@ transmission electron microscopy, listed
 [below](#what-this-distribution-contains). Further below are instructions for how to [deploy this distribution](#deploying-the-distribution)
 and how to customize it through [adding plugins](#adding-a-plugin).
 
+**Guide (PDF):** [A NOMAD Oasis with dashboards, actions and NORTH tools for electron microscopy](docs/NOMAD_Oasis_TEM_distribution_guide.pdf)
+— installing an Oasis at your institution, updates, EMingest and the functions it provides to the other
+dashboards (file loading, HPC jobs, transfers between Oases), and building your own dashboards and actions.
+
 > [!IMPORTANT]
 > Depending on the settings of the owner of this repository, the distributed image might
 > be private and require authentication to pull.
@@ -23,18 +27,21 @@ and how to customize it through [adding plugins](#adding-a-plugin).
 
 ## What this distribution contains
 
-NOMAD 2.0.1, running at **https://elabftw.physik.hu-berlin.de** (upgrade
-guide and server specifics: [docs/UPGRADE_141.20.44.114.md](docs/UPGRADE_141.20.44.114.md)).
+NOMAD 2.0.1, upgrade
+guide and server specifics: [docs/UPGRADE_141.20.44.114.md](docs/UPGRADE_141.20.44.114.md).
 
 ### Dashboards
 
-Interactive apps, listed in the NOMAD GUI and reachable at `https://elabftw.physik.hu-berlin.de/backend/dashboards/<path>/`.
+Interactive apps, listed in the NOMAD GUI:
 
 | Dashboard | Path | What it does | Plugin |
 |---|---|---|---|
 | **TEM data upload** | `emingest` | Upload TEM data of any kind (large files go directly to NOMAD inside the server) (images, diffraction, spectra, focal / tilt series, 4D-STEM, spectrum images; all rosettasciio / pynxtools-em formats and Nion Swift exports), or process files already in the project (file tree with drop zone), with NXem metadata (saved as templates per user or for all users, or as a file), a rich-text description and the sample history; users linked to their accounts become the *Authors* of the entries (and, optionally, co-authors of the upload); `.eln` exports already in the project can be read; import from eLabFTW (API, `.eln` export, SSH); batch ingestion; conversion to NeXus NXem (main folder; originals optionally in `original_data`), opening on the first data set | [EMingest](https://github.com/christophys/EMingest) |
+| **Data Assistant** | `data-assistant` | EMingest for every technique of pynxtools and its plugins — XPS, MPES/ARPES, XAS, Raman, ellipsometry, XRD, STM/AFM/STS, atom probe, electron microscopy, Igor Pro and any other data (MultiFormatReader) —, with the technique detected from the files and the form of its pynxtools plugin; ELN functions on NOMAD's base sections: status, links to samples / parent samples / instruments / measurements / analyses, sample and instrument entries (with settings) for reuse, protocol steps, provenance workflow, ELN entries without data and adding data later, overview of a project; chatbot that creates several projects at once and, with the language model, acts on the NOMAD API (confirmation of deleting / publishing) | [NOMAD_DataAssistant](https://github.com/christophys/NOMAD_DataAssistant) |
 | **Inline holography** | `inlineholo` | Exit-wave reconstruction from TEM focal series: Thon-ring fit, FRWR alignment, FRWR / TIE / Schiske / MAL reconstruction, DIH strain, NXem export to NOMAD | [inlineHolo](https://github.com/christophys/inlineHolo) |
 | **4D-STEM CBED fitting** | `fit4dstem` | Maps of thickness, tilt, Ti displacement, strain, polarization and field from 4D-STEM data of ferroelectric superlattices; Nion export conversion, Bloch-wave monotonicity analysis (abTEM), jobs on the GPU cluster; NXem export, ELN and workflow | [fit4DSTEM](https://github.com/christophys/fit4DSTEM) |
+| **LARBED structure factors** | `fitlarbed` | Background-subtracted intensities from large-angle rocking-beam electron diffraction and dynamical refinement of structure factors with strong and weak beams, here (PyTorch, CPU) or on the GPU cluster (SLURM) | [fitLARBED](https://github.com/christophys/fitLARBED) |
+| **EDMORE digital twins** | `edmore` | EDMORE's simulated Talos / Titan TEM (scripted with EDMORE's openscript client) and ZEISS GeminiSEM 500 (SmartSEM Remote API): starts the user's own EDMORE container (NORTH tool `edmore`) and opens the twins' overview, with their pages, their Python workbenches and JupyterLab to script them; the user's uploads are in `~/uploads` | [EDMORE](https://github.com/ben-mengz/EDMORE) (`nomad/`) |
 
 ### Actions
 
@@ -43,6 +50,7 @@ Long-running jobs started from NOMAD (worker `cpu_worker`), with their results a
 | Action | What it does |
 |---|---|
 | `emingest: convert TEM data to NXem` | Converts the TEM data files of a folder of an upload to NXem, with the metadata of its `eln_data.yaml`; adds the NXem files, a conversion record and a workflow |
+| `Data Assistant: convert data to NeXus` | Converts the data files of a folder of an upload, of any technique, to NeXus with pynxtools (the plugin of the technique, the MultiFormatReader of the Data Assistant as fallback), with the metadata of its `eln_data.yaml`; adds the NeXus files, a conversion record and a workflow |
 | `Inline holography: reconstruct a focal series` | Exit-wave reconstruction of one focal series, optionally with FRWR alignment; amplitude and phase as NXem |
 | `Inline holography: batch reconstruction` | Several focal series in parallel: alignment, optional approval, reconstruction (GPU workers, CPU fallback), NXem results and a summary |
 | `fit4dstem: fit 4D-STEM maps` | Thickness, tilt, displacement, strain, polarization and field maps of a 4D-STEM scan, with the settings of a previous fit4DSTEM result |
@@ -58,6 +66,7 @@ upload's file view). Desktop programs run in a remote desktop in the browser.
 | **Nion Swift** | `…/nomad-oasis-distro/nionswift` | Nion Swift opens the file¹ | Nion exports (`.npy` + `.json`, zipped), `.ndata1`, `.nsproj`, TIFF, DM3/DM4, HDF5, PNG/JPEG, CSV |
 | **Fiji** | `…/nomad-oasis-distro/fiji` | Fiji opens the file¹ | TIFF, JPEG, PNG, GIF, BMP, AVI; notebooks in JupyterLab |
 | **VESTA** | `…/nomad-oasis-distro/vesta` | VESTA opens the file¹ | `.vesta`, `.cif`, `.vasp`, `.xyz`, `.pdb`, `.mol`, `.struct`, `.ins`, … |
+| **EDMORE digital twins** | `…/nomad-oasis-distro/edmore`² | the twins' overview (started from the dashboard `edmore`) | – |
 | **EM tools** | `ghcr.io/fairmat-nfdi/nomad-north-emtools` | notebook in JupyterLab | `.ipynb`, `.dm3` |
 | **Voila** | `ghcr.io/fairmat-nfdi/nomad-north-voila` | notebook rendered as an app | `.ipynb` |
 | **pyiron** | `pyiron/pyiron` | notebook in JupyterLab | `.ipynb` |
@@ -68,13 +77,22 @@ the handling of the file the tool is started from (`north/`): a Jupyter Server e
 (`path_prefix: open` in `configs/nomad.yaml`) and the program opens it. Nion Swift also opens the project
 `~/work/Nion Swift/NOMAD.nsproj` in the user's persistent folder instead of asking for a project at every start.
 
+² EDMORE's TEM and SEM twins (`north/edmore`): JupyterLab with the twins of EDMORE (`vendor/`, at the commit of
+`edmore-nomad` in `pyproject.toml`) and its gateway, which jupyter-server-proxy serves at `<server>/edmore/`: it
+starts both twins and serves their pages and workbenches under that path. The twins' workbenches run Python, so they
+run in this per-user container and never in the NOMAD app. Notebooks script the TEM twin with EDMORE's own client
+`openscript`, through `edmore_nomad.tem` (`microscope = connect()`), and the SEM twin with `sem_twin.client`. The
+image contains no vendor client. Plugin and image come from EDMORE's branch
+[`nomad`](https://github.com/ben-mengz/EDMORE/tree/nomad), its NOMAD deployment (never `main` or `hackathon`); the
+image build checks that the pinned commit is on that branch.
+
 ### Notes on the packages
 
 * pynxtools 0.16.0, with the fix of [FAIRmat-NFDI/pynxtools#911](https://github.com/FAIRmat-NFDI/pynxtools/pull/911)
   (validation without copying the data arrays) applied when the images are built (`patches/`).
 * zarr 3 for all packages (`override-dependencies` in `pyproject.toml`), needed by abTEM; pyxem declares zarr<3.
 * The images are built by GitHub Actions on every push to `main`: `ghcr.io/christophys/nomad-oasis-distro`
-  (app), `/cpu-action` (actions), `/jupyter`, `/nionswift`, `/fiji`, `/vesta`.
+  (app), `/cpu-action` (actions), `/jupyter`, `/nionswift`, `/fiji`, `/vesta`, `/edmore`.
 
 In this README you will find instructions for:
 1. [Deploying with Docker](#deploying-with-docker)
@@ -90,6 +108,22 @@ In this README you will find instructions for:
 11. [Enabling NOMAD Actions](#enabling-nomad-actions)
 12. [Updating the distribution from the template](#updating-the-distribution-from-the-template)
 13. [Solving common issues](#faqtrouble-shooting)
+
+## Installing this distribution at another institution
+
+The configuration in `configs/` is the one of the HU Berlin server. For your own server, after cloning:
+
+1. `bash scripts/set_host.sh oasis.your-institute.org` (several names: list them all, the main one first). It sets
+   `services.api_host` in `configs/nomad.yaml` and the host names the proxy accepts (`configs/nginx_maps_conf`,
+   `configs/nginx_base_conf`).
+2. In `configs/nomad.yaml`, remove `mongo: db_name: nomad_v1` (the database name of the HU server before its upgrade)
+   and, on Ubuntu 22.04 or later, the `seccomp_unconfined: true` lines of the desktop tools.
+3. `bash scripts/generate-env.sh` (secrets in `.env`, `.env.north`), TLS certificate and `nginx_https.conf` in the
+   `proxy` service of `docker-compose.yaml` (see [Steps before entering production](#steps-before-entering-production)).
+4. `sudo chown -R 1000 .volumes`, `docker compose pull`, `docker compose up -d`.
+
+Later updates: `bash scripts/update_nomad.sh` in that folder (see `docs/UPGRADE_141.20.44.114.md`, "Updating
+everything with one command"); it reads the host names written by `set_host.sh`.
 
 ## Deploying with Docker
 
