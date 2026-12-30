@@ -11,11 +11,13 @@
 #           --dashboards  (only the code of the dashboards, without restarting NOMAD; see below)
 # Without new images (and no changed configuration) nothing is restarted: the log then says which image the app
 # runs and since when.
-# --dashboards: pulls the new app image and, if only the dashboards' packages (EMingest, Data Assistant, inlineHolo, fit4DSTEM,
-# fitLARBED) changed in it, unpacks them into a folder of the running app (/tmp/nomad-dashboards/<image>) and lets
-# each dashboard start a second Solara server with that code: new page loads get the new version, open sessions stay
-# on the old one until they are closed. NOMAD (API, GUI, schemas, actions) keeps running unchanged. If any other
-# package changed, it stops and asks for a normal update. The next normal update recreates the app from the image.
+# --dashboards: pulls the new app image and unpacks the dashboards' packages (EMingest, Data Assistant, inlineHolo,
+# fit4DSTEM, fitLARBED) into a folder of the running app (/tmp/nomad-dashboards/<image>), together with every other
+# package that is new or changed in the image (e.g. a newer pynxtools plugin), and lets each dashboard start a second
+# Solara server with that code: new page loads get the new version, open sessions stay on the old one until they are
+# closed. The other packages are used by the dashboards only: NOMAD itself (API, GUI, schemas, actions, workers)
+# keeps running unchanged with its old packages. A dashboard that the running NOMAD does not have yet appears only
+# after a normal update. The next normal update recreates the app from the image.
 # Environment: OASIS_DIR (default: the current folder if it has a docker-compose.y(a)ml, else /data-pool),
 #   NOMAD_HOSTS (host names to check after the update; default: the line "# nomad_hosts: ..." of
 #   configs/nginx_maps_conf, written by scripts/set_host.sh, else services.api_host of configs/nomad.yaml),
@@ -123,7 +125,13 @@ t.close()
 '
 PY_VERS='
 import importlib.metadata as m, sys
-print(", ".join(f"{p} {m.version(p)}" for p in sys.argv[1:]))
+out = []
+for p in sys.argv[1:]:
+    try:
+        out.append(f"{p} {m.version(p)}")
+    except m.PackageNotFoundError:
+        out.append(f"{p} (not installed)")
+print(", ".join(out))
 '
 
 dashboards_update() {
@@ -154,23 +162,39 @@ print("OK" if all(hasattr(importlib.import_module(m + ".dashboards.solara_proxy"
       else "OLD")' 2>/dev/null | tr -d '\r' | tail -1)
   [[ "$ok" == "OK" ]] || \
     fail "the running dashboards cannot be updated in place yet: run one normal update first (bash update_nomad.sh)"
+  # dashboards the running NOMAD does not have yet (they need a normal update to be mounted)
+  local run_ids="" missing="" i=0 d n
+  local ids=($DASH_IDS) mods=(emingest_nomad inlineholo_nomad fit4dstem_nomad fitlarbed_nomad data_assistant_nomad)
+  for d in "${ids[@]}"; do
+    n=${mods[$i]}; i=$((i + 1))
+    if dc exec -T app python -c "import importlib.util, sys; sys.exit(importlib.util.find_spec('$n') is None)" \
+         > /dev/null 2>&1; then run_ids="$run_ids $d"; else missing="$missing $d"; fi
+  done
   img="docker run --rm --entrypoint python $tag"
   new_d=$($img -c "$PY_DISTS" $DASH_DISTS) || fail "could not list the packages of the new image"
   old_d=$(dc exec -T app python -c "$PY_DISTS" $DASH_DISTS | tr -d '\r') || fail "could not list the packages of the app"
+  # packages that are new or changed in the image: they go into the overlay too (used by the dashboards only)
+  local extra=""
   if [[ "$new_d" != "$old_d" ]]; then
-    log "   other packages than the dashboards' changed in the new image (- running, + new):"
-    diff <(echo "$old_d") <(echo "$new_d") | grep '^[<>]' | sed 's/^</     -/; s/^>/     +/' | head -40
-    fail "not only the dashboards changed: run a normal update (bash update_nomad.sh) instead"
+    log "   other packages changed in the new image as well (- running, + new):"
+    diff <(echo "$old_d") <(echo "$new_d") | grep '^[<>]' | sed 's/^</     -/; s/^>/     +/' | head -60
+    extra=$(comm -13 <(echo "$old_d" | sort) <(echo "$new_d" | sort) | sed 's/==.*//' | sort -u | tr '\n' ' ')
+    if echo " $extra " | grep -q ' nomad-lab '; then
+      log "   NOTE: NOMAD itself (nomad-lab) changed: the dashboards get the new version, NOMAD keeps the old one"
+    fi
+    log "   these go into the dashboards' code as well: $extra"
+    log "   NOMAD itself keeps running with its old packages; a normal update (bash update_nomad.sh) brings them there"
   fi
   log "   dashboards now:  $(dc exec -T app python -c "$PY_VERS" $DASH_DISTS | tr -d '\r')"
   log "   dashboards new:  $($img -c "$PY_VERS" $DASH_DISTS)"
   log "== unpacking the new dashboard code into the app ($dir)"
-  $img -c "$PY_TAR" $DASH_DISTS | dc exec -T -u 0 app sh -c "
+  $img -c "$PY_TAR" $DASH_DISTS $extra | dc exec -T -u 0 app sh -c "
     set -e; umask 022; mkdir -p $ND; chmod 755 $ND; rm -rf $dir.tmp; mkdir $dir.tmp; tar -x -C $dir.tmp
     chmod -R go-w $dir.tmp; rm -rf $dir; mv $dir.tmp $dir" || fail "unpacking into the app"
   dc exec -T -u 0 app sh -c "
     set -e; for d in $ND/*/; do [ \"\${d%/}\" = $dir ] || [ \"\${d%/}\" = \"$cur\" ] || rm -rf \"\$d\"; done
     echo $dir > $ND/current.tmp; chmod 644 $ND/current.tmp; mv $ND/current.tmp $ND/current" || fail "switching"
+  log "   size of the new code: $(dc exec -T app du -sh "$dir" 2>/dev/null | cut -f1 | tr -d '\r')"
   log "== waiting for the dashboards to start their new version (open sessions keep the old one)"
   dc exec -T app python -c '
 import glob, os, sys, time
@@ -186,10 +210,10 @@ while left and time.time() < t_end:
     time.sleep(2)
 for n in sorted(left):
     print(f"   {n}: NOT switched within 5 min (see: docker logs nomad_oasis_app)", flush=True)
-sys.exit(len(left))' $DASH_IDS
+sys.exit(len(left))' $run_ids
   local problems=$?
-  local h1=${HOSTS%% *} d code
-  for d in $DASH_IDS; do
+  local h1=${HOSTS%% *} code
+  for d in $run_ids; do
     code=$(curl -s -o /dev/null -w '%{http_code}' "https://$h1/backend/dashboards/$d/")
     log "   dashboard $d: $code"
     [[ "$code" == "200" ]] || problems=$((problems + 1))
@@ -197,12 +221,13 @@ sys.exit(len(left))' $DASH_IDS
   local vers; vers=$(dc exec -T -e PYTHONPATH="$dir" app python -c "$PY_VERS" $DASH_DISTS | tr -d '\r')
   log "   versions of the dashboards: $vers (NOMAD itself unchanged, not restarted)"
   log "   the app still runs its old image; the next normal update recreates it from the new one"
+  [[ -n "$missing" ]] && log "   NOT available yet (new dashboard, needs a normal update: bash update_nomad.sh):$missing"
   local mins=$(( ($(date +%s) - T0) / 60 ))
   if [[ $problems -gt 0 ]]; then
     echo "DONE WITH $problems PROBLEM(S) $(date '+%F %T') after $mins min -- see $LOG" > "$STATUS"
     log "finished with $problems problem(s) after $mins min"
   else
-    echo "OK $(date '+%F %T') after $mins min (dashboards only). $vers" > "$STATUS"
+    echo "OK $(date '+%F %T') after $mins min (dashboards only${missing:+; needs a normal update:$missing}). $vers" > "$STATUS"
     log "finished OK after $mins min: reload a dashboard page to get the new version"
   fi
   exit 0
@@ -326,7 +351,7 @@ for h in $HOSTS; do
   [[ -z "$cb" || "$cb" == *"$h"* ]] || problems=$((problems + 1))
 done
 h1=${HOSTS%% *}
-for d in emingest inlineholo fit4dstem fitlarbed; do
+for d in emingest inlineholo fit4dstem fitlarbed data-assistant; do
   code=$(curl -s -o /dev/null -w '%{http_code}' "https://$h1/backend/dashboards/$d/healthz")
   log "   dashboard $d: $code"
   [[ "$code" == "200" ]] || problems=$((problems + 1))
@@ -339,7 +364,7 @@ fi
 vers=$(dc exec -T app python -c '
 import importlib.metadata as m
 out = []
-for p in ("nomad-lab", "emingest", "inlineholo", "fit4dstem", "fitlarbed", "torch", "pynxtools", "pynxtools-em"):
+for p in ("nomad-lab", "emingest", "nomad-data-assistant", "inlineholo", "fit4dstem", "fitlarbed", "torch", "pynxtools", "pynxtools-em"):
     try:
         out.append(f"{p} {m.version(p)}")
     except m.PackageNotFoundError:
