@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Update the NOMAD Oasis to the latest images of github.com/christophys/nomad-oasis-distro (NOMAD, plugins,
-# dashboards EMingest / Data Assistant / inlineHolo / fit4DSTEM / fitLARBED, NORTH tools) and restart what changed.
+# dashboards EMingest / Data Assistant / inlineHolo / fit4DSTEM / fitLARBED / QSTEM, NORTH tools) and restart what changed.
 #
 # Run in the Oasis folder (the one with docker-compose.yaml), or anywhere with OASIS_DIR=<that folder>:
 #     bash update_nomad.sh
@@ -12,7 +12,7 @@
 # Without new images (and no changed configuration) nothing is restarted: the log then says which image the app
 # runs and since when.
 # --dashboards: pulls the new app image and unpacks the dashboards' packages (EMingest, Data Assistant, inlineHolo,
-# fit4DSTEM, fitLARBED) into a folder of the running app (/tmp/nomad-dashboards/<image>), together with every other
+# fit4DSTEM, fitLARBED, QSTEM) into a folder of the running app (/tmp/nomad-dashboards/<image>), together with every other
 # package that is new or changed in the image (e.g. a newer pynxtools plugin), and lets each dashboard start a second
 # Solara server with that code: new page loads get the new version, open sessions stay on the old one until they are
 # closed. The other packages are used by the dashboards only: NOMAD itself (API, GUI, schemas, actions, workers)
@@ -89,8 +89,8 @@ app_tag_image() {
 }
 
 # ------------------------------------------------------------------ --dashboards: only the dashboards' code
-DASH_DISTS="emingest inlineholo fit4dstem fitlarbed nomad-data-assistant"
-DASH_IDS="emingest inlineholo fit4dstem fitlarbed data-assistant"      # their Solara servers / URL paths
+DASH_DISTS="emingest inlineholo fit4dstem fitlarbed nomad-data-assistant qstem"
+DASH_IDS="emingest inlineholo fit4dstem fitlarbed data-assistant qstem"      # their Solara servers / URL paths
 ND=/tmp/nomad-dashboards
 # name==version@commit of every installed distribution (without the dashboards' own)
 PY_DISTS='
@@ -164,7 +164,7 @@ print("OK" if all(hasattr(importlib.import_module(m + ".dashboards.solara_proxy"
     fail "the running dashboards cannot be updated in place yet: run one normal update first (bash update_nomad.sh)"
   # dashboards the running NOMAD does not have yet (they need a normal update to be mounted)
   local run_ids="" missing="" i=0 d n
-  local ids=($DASH_IDS) mods=(emingest_nomad inlineholo_nomad fit4dstem_nomad fitlarbed_nomad data_assistant_nomad)
+  local ids=($DASH_IDS) mods=(emingest_nomad inlineholo_nomad fit4dstem_nomad fitlarbed_nomad data_assistant_nomad qstem_nomad)
   for d in "${ids[@]}"; do
     n=${mods[$i]}; i=$((i + 1))
     if dc exec -T app python -c "import importlib.util, sys; sys.exit(importlib.util.find_spec('$n') is None)" \
@@ -351,7 +351,7 @@ for h in $HOSTS; do
   [[ -z "$cb" || "$cb" == *"$h"* ]] || problems=$((problems + 1))
 done
 h1=${HOSTS%% *}
-for d in emingest inlineholo fit4dstem fitlarbed data-assistant; do
+for d in emingest inlineholo fit4dstem fitlarbed data-assistant qstem; do
   code=$(curl -s -o /dev/null -w '%{http_code}' "https://$h1/backend/dashboards/$d/healthz")
   log "   dashboard $d: $code"
   [[ "$code" == "200" ]] || problems=$((problems + 1))
@@ -364,7 +364,7 @@ fi
 vers=$(dc exec -T app python -c '
 import importlib.metadata as m
 out = []
-for p in ("nomad-lab", "emingest", "nomad-data-assistant", "inlineholo", "fit4dstem", "fitlarbed", "torch", "pynxtools", "pynxtools-em"):
+for p in ("nomad-lab", "emingest", "nomad-data-assistant", "inlineholo", "fit4dstem", "fitlarbed", "qstem", "torch", "pynxtools", "pynxtools-em"):
     try:
         out.append(f"{p} {m.version(p)}")
     except m.PackageNotFoundError:

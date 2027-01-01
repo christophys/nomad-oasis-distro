@@ -52,6 +52,10 @@ plugins = [
   "emingest[nomad] @ git+https://github.com/christophys/EMingest.git@649da2d99a2f34d5614c218e6d48ce37ef9714ef",
   # Data Assistant (EMingest for every technique of pynxtools and its plugins, with ELN functions)
   "nomad-data-assistant[nomad] @ git+https://github.com/christophys/NOMAD_DataAssistant.git@f1053d5f167ae29bbbb748f1468bb632cc55e51e",
+  # QSTEM: multislice simulation of (S)TEM/CBED images (GUI + stem3; stem3 is built in the Dockerfile, QSTEM_REF
+  # there must be this commit)
+  "qstem @ git+https://github.com/christophys/QSTEM.git@c49413ce88adaa3a2cd3c68f864ecd84e461abf1",
+  "qstem[nomad,images] @ git+https://github.com/christophys/QSTEM.git@c49413ce88adaa3a2cd3c68f864ecd84e461abf1",
   # PyTorch for fitLARBED, listed here so that [tool.uv.sources] (CPU build) applies to it
   "torch",
   "fitlarbed[nomad] @ git+https://github.com/christophys/fitLARBED.git@8a17b83c27ff4bc95bf27ba4160b09ff77973d79",

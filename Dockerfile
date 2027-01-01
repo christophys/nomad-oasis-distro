@@ -95,6 +95,30 @@ RUN /opt/venv/bin/python /tmp/patch_pynxtools.py
 
 COPY scripts ./scripts
 
+# stem3, the simulation program of QSTEM (dashboard "QSTEM image simulation"): built from the commit of the qstem
+# package in pyproject.toml (QSTEM_REF must be that commit), CPU only (OpenMP, FFTW; OpenCL off: no GPU on the server),
+# without -march=native, so it runs on any x86-64 server; NeXus (.nxs) output through HDF5.  runtime-packages.txt: the
+# Debian packages of the libraries it needs, installed in the final image.
+FROM base AS stem3_builder
+ARG QSTEM_REF=c49413ce88adaa3a2cd3c68f864ecd84e461abf1
+RUN apt-get update \
+ && apt-get install --yes --quiet --no-install-recommends \
+      ca-certificates git cmake make g++ libfftw3-dev libhdf5-dev binutils \
+ && rm -rf /var/lib/apt/lists/*
+RUN git clone --quiet https://github.com/christophys/QSTEM.git /src/qstem \
+ && cd /src/qstem \
+ && git checkout --quiet "${QSTEM_REF}" \
+ && cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DQSTEM_OPENCL=OFF -DQSTEM_FFT=FFTW -DQSTEM_HDF5=ON \
+          -DQSTEM_OPENMP=ON \
+ && cmake --build build -j"$(nproc)" \
+ && mkdir -p /out/bin \
+ && cp build/bin/stem3 build/bin/gbmaker /out/bin/ \
+ && for l in $(readelf -d build/bin/stem3 build/bin/gbmaker | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p' | sort -u); do \
+      dpkg -S "*/$l" | head -1 | cut -d: -f1; \
+    done | sort -u > /out/runtime-packages.txt \
+ && cat /out/runtime-packages.txt \
+ && ./build/bin/stem3 --help > /dev/null 2>&1 || ./build/bin/stem3 -h > /dev/null 2>&1 || true
+
 FROM builder AS docs
 
 WORKDIR /app
@@ -151,6 +175,14 @@ FROM base_final AS final
 ARG PYTHON_VERSION=3.12
 
 COPY --chown=nomad:${UID} --from=builder /opt/venv /opt/venv
+# stem3 (QSTEM) with the libraries it needs, on the PATH of the app (the dashboard finds it there)
+COPY --from=stem3_builder /out /tmp/stem3
+RUN apt-get update \
+ && apt-get install --yes --quiet --no-install-recommends $(cat /tmp/stem3/runtime-packages.txt) \
+ && rm -rf /var/lib/apt/lists/* /var/log/* /var/tmp/* \
+ && install -m 755 /tmp/stem3/bin/stem3 /tmp/stem3/bin/gbmaker /opt/venv/bin/ \
+ && rm -rf /tmp/stem3 \
+ && ldd /opt/venv/bin/stem3 | (! grep "not found")
 COPY configs/nomad.yaml nomad.yaml
 COPY pyproject.toml uv.lock /opt/
 # Copies the custom docs into static/docs, or nothing if the docs build was skipped
