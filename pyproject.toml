@@ -46,12 +46,12 @@ plugins = [
   "fit4dstem @ git+https://github.com/christophys/fit4DSTEM.git@349aebd404aa7d736e1a7a2570c8c0ede47d0386",
   "emingest @ git+https://github.com/christophys/EMingest.git@649da2d99a2f34d5614c218e6d48ce37ef9714ef",
   "fitlarbed @ git+https://github.com/christophys/fitLARBED.git@8a17b83c27ff4bc95bf27ba4160b09ff77973d79",
-  "nomad-data-assistant @ git+https://github.com/christophys/NOMAD_DataAssistant.git@f1053d5f167ae29bbbb748f1468bb632cc55e51e",
+  "nomad-data-assistant @ git+https://github.com/christophys/NOMAD_DataAssistant.git@d87d298a70d3a73dfc8c9d9cdc694b55878773da",
   "inlineholo[nomad] @ git+https://github.com/christophys/inlineHolo.git@594324530f2f2f29481c21feb5a93b4e8bae6ca8",
   "fit4dstem[nomad,bloch] @ git+https://github.com/christophys/fit4DSTEM.git@349aebd404aa7d736e1a7a2570c8c0ede47d0386",
   "emingest[nomad] @ git+https://github.com/christophys/EMingest.git@649da2d99a2f34d5614c218e6d48ce37ef9714ef",
   # Data Assistant (EMingest for every technique of pynxtools and its plugins, with ELN functions)
-  "nomad-data-assistant[nomad] @ git+https://github.com/christophys/NOMAD_DataAssistant.git@f1053d5f167ae29bbbb748f1468bb632cc55e51e",
+  "nomad-data-assistant[nomad] @ git+https://github.com/christophys/NOMAD_DataAssistant.git@d87d298a70d3a73dfc8c9d9cdc694b55878773da",
   # QSTEM: multislice simulation of (S)TEM/CBED images (GUI + stem3; stem3 is built in the Dockerfile, QSTEM_REF
   # there must be this commit)
   "qstem @ git+https://github.com/christophys/QSTEM.git@c49413ce88adaa3a2cd3c68f864ecd84e461abf1",

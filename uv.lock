@@ -5790,7 +5790,7 @@ wheels = [
 [[package]]
 name = "nomad-data-assistant"
 version = "0.2.1"
-source = { git = "https://github.com/christophys/NOMAD_DataAssistant.git?rev=f1053d5f167ae29bbbb748f1468bb632cc55e51e#f1053d5f167ae29bbbb748f1468bb632cc55e51e" }
+source = { git = "https://github.com/christophys/NOMAD_DataAssistant.git?rev=d87d298a70d3a73dfc8c9d9cdc694b55878773da#d87d298a70d3a73dfc8c9d9cdc694b55878773da" }
 dependencies = [
     { name = "emingest" },
     { name = "h5py" },
@@ -5863,8 +5863,8 @@ requires-dist = [
     { name = "inlineholo", marker = "extra == 'plugins'", git = "https://github.com/christophys/inlineHolo.git?rev=594324530f2f2f29481c21feb5a93b4e8bae6ca8" },
     { name = "inlineholo", extras = ["nomad"], marker = "extra == 'plugins'", git = "https://github.com/christophys/inlineHolo.git?rev=594324530f2f2f29481c21feb5a93b4e8bae6ca8" },
     { name = "jupyter-events", marker = "extra == 'jupyter'" },
-    { name = "nomad-data-assistant", marker = "extra == 'plugins'", git = "https://github.com/christophys/NOMAD_DataAssistant.git?rev=f1053d5f167ae29bbbb748f1468bb632cc55e51e" },
-    { name = "nomad-data-assistant", extras = ["nomad"], marker = "extra == 'plugins'", git = "https://github.com/christophys/NOMAD_DataAssistant.git?rev=f1053d5f167ae29bbbb748f1468bb632cc55e51e" },
+    { name = "nomad-data-assistant", marker = "extra == 'plugins'", git = "https://github.com/christophys/NOMAD_DataAssistant.git?rev=d87d298a70d3a73dfc8c9d9cdc694b55878773da" },
+    { name = "nomad-data-assistant", extras = ["nomad"], marker = "extra == 'plugins'", git = "https://github.com/christophys/NOMAD_DataAssistant.git?rev=d87d298a70d3a73dfc8c9d9cdc694b55878773da" },
     { name = "nomad-gui", marker = "extra == 'plugins'", specifier = "==2.0.1" },
     { name = "nomad-lab", extras = ["dev", "infrastructure"], marker = "extra == 'dev'", specifier = "==2.0.1" },
     { name = "nomad-lab", extras = ["infrastructure"], specifier = "==2.0.1" },
