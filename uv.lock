@@ -5875,8 +5875,8 @@ requires-dist = [
     { name = "nomad-north-pyiron", marker = "extra == 'plugins'", specifier = "==0.1.3" },
     { name = "nomad-north-vesta", marker = "extra == 'plugins'", specifier = "==0.1.5" },
     { name = "nomad-north-voila", marker = "extra == 'plugins'", specifier = "==0.1.15" },
-    { name = "qstem", marker = "extra == 'plugins'", git = "https://github.com/christophys/QSTEM.git?rev=c49413ce88adaa3a2cd3c68f864ecd84e461abf1" },
-    { name = "qstem", extras = ["images", "nomad"], marker = "extra == 'plugins'", git = "https://github.com/christophys/QSTEM.git?rev=c49413ce88adaa3a2cd3c68f864ecd84e461abf1" },
+    { name = "qstem", marker = "extra == 'plugins'", git = "https://github.com/christophys/QSTEM.git?rev=c0b1c559609e9a5ff383c7fcb95b462dae3800f2" },
+    { name = "qstem", extras = ["images", "nomad"], marker = "extra == 'plugins'", git = "https://github.com/christophys/QSTEM.git?rev=c0b1c559609e9a5ff383c7fcb95b462dae3800f2" },
     { name = "torch", marker = "extra == 'plugins'", index = "https://download.pytorch.org/whl/cpu" },
 ]
 provides-extras = ["plugins", "jupyter", "gpu-action", "cpu-action", "dev"]
@@ -8985,7 +8985,7 @@ wheels = [
 [[package]]
 name = "qstem"
 version = "3.0.0"
-source = { git = "https://github.com/christophys/QSTEM.git?rev=c49413ce88adaa3a2cd3c68f864ecd84e461abf1#c49413ce88adaa3a2cd3c68f864ecd84e461abf1" }
+source = { git = "https://github.com/christophys/QSTEM.git?rev=c0b1c559609e9a5ff383c7fcb95b462dae3800f2#c0b1c559609e9a5ff383c7fcb95b462dae3800f2" }
 dependencies = [
     { name = "anywidget" },
     { name = "h5py" },
