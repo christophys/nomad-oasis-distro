@@ -100,7 +100,7 @@ COPY scripts ./scripts
 # without -march=native, so it runs on any x86-64 server; NeXus (.nxs) output through HDF5.  runtime-packages.txt: the
 # Debian packages of the libraries it needs, installed in the final image.
 FROM base AS stem3_builder
-ARG QSTEM_REF=c0b1c559609e9a5ff383c7fcb95b462dae3800f2
+ARG QSTEM_REF=f62857b986ac98de6f7af9961cf966cae6b98563
 RUN apt-get update \
  && apt-get install --yes --quiet --no-install-recommends \
       ca-certificates git cmake make g++ libfftw3-dev libhdf5-dev binutils \
